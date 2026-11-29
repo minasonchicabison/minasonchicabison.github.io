@@ -6,8 +6,8 @@
         <style><![CDATA[html,body{margin:0;width:100%;height:100%;overflow:hidden}foreignObject{overflow:visible}]]></style>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <link id="mw-app-favicon" rel="icon" href="https://www.google.com/favicon.ico" />
-        <title>Google</title>
+        <link id="mw-app-favicon" rel="icon" href="./app/icon.png" />
+        <title>Minason Web</title>
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/manrope@5/index.css" />
         <style><![CDATA[
 			@property --mw-accent { syntax: "<color>"; inherits: true; initial-value: #8f7cff; }
@@ -47,7 +47,7 @@
 			}
 
 			body > div {
-				background: transparent !important;
+				background: var(--mw-bg) !important;
 				font-family: var(--mw-font) !important;
 			}
 
@@ -338,8 +338,9 @@
                 <script><![CDATA[
             window.__MW_ASSET_BASE__ = "./app/";
         ]]></script>
-        <script src="./app/scramjet/scramjet.js?v=54d1c3113d46"></script>
-        <script src="./app/controller/controller.api.js?v=54d1c3113d46"></script>
+        <script src="https://unpkg.com/@simple-presence/core@0.3.3"></script>
+        <script src="./app/scramjet/scramjet.js?v=e9462765558b"></script>
+        <script src="./app/controller/controller.api.js?v=e9462765558b"></script>
         <script src="./app/classic/minason-classic.js"></script>
       </body>
     </html>
