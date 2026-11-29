@@ -7,13 +7,22 @@ on:
       - "app/**"
       - "minason.online.svg"
       - "sw.js"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/jsdelivr-svg.yml"
+      - "packages/demo/**"
+      - "packages/controller/**"
+      - "packages/core/**"
+      - "pnpm-lock.yaml"
+      - "rspack.config.ts"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: jsdelivr-svg
+  group: jsdelivr-svg-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -22,7 +31,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
           submodules: recursive
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
@@ -73,6 +81,7 @@ jobs:
               print(f"XML OK: {name}")
           PY
       - name: Commit generated jsDelivr files
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           if [[ -n "$(git status --porcelain -- app sw.js minason.online.svg)" ]]; then
             git config user.name "github-actions[bot]"
@@ -84,6 +93,7 @@ jobs:
             echo "Generated bundle is already current."
           fi
       - name: Purge jsDelivr cache
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           purge() {
             curl --fail --silent --show-error --retry 3 \
