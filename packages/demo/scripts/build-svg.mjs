@@ -35,10 +35,12 @@ function rewriteResourceTag(tag) {
 		const escaped = next.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 		return attribute + "=" + quote + escaped + quote;
 	});
-	if (/^<link\b/i.test(rewritten) && !/\/\s*>$/.test(rewritten)) {
-		return rewritten.replace(/\s*>$/, " />");
+	// HTML permits valueless boolean attributes; XML requires an explicit value.
+	const xmlSafe = rewritten.replace(/\s(crossorigin|async|defer|nomodule)(?=\s|\/?>)/gi, ' $1=""');
+	if (/^<link\b/i.test(xmlSafe) && !/\/\s*>$/.test(xmlSafe)) {
+		return xmlSafe.replace(/\s*>$/, " />");
 	}
-	return rewritten;
+	return xmlSafe;
 }
 
 const tags = html.match(/<(?:link|script)\b[^>]*>/gi) ?? [];
