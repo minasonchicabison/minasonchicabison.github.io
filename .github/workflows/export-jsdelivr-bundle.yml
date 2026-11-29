@@ -1,0 +1,50 @@
+name: Export Minason JSDelivr bundle ZIP
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/export-jsdelivr-bundle.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build portable package ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p bundle
+          cp minason.online.svg sw.js bundle/
+          cp -R app bundle/app
+          cat > bundle/README.txt <<'EOF'
+          Minason Web JSDelivr package
+
+          Keep this directory structure at the root of your new GitHub repository:
+            minason.online.svg
+            sw.js
+            app/
+
+          The SVG loads its runtime and assets from ./app/ and registers ./sw.js.
+          After uploading these files to the repository's main branch, the entry
+          point is:
+          https://cdn.jsdelivr.net/gh/OWNER/REPO@main/minason.online.svg
+
+          Replace OWNER/REPO with your GitHub account and repository name.
+          EOF
+          (cd bundle && zip -qr "$GITHUB_WORKSPACE/minason-jsdelivr-package.zip" .)
+
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: minason-jsdelivr-package
+          path: minason-jsdelivr-package.zip
+          if-no-files-found: error
+          retention-days: 7
