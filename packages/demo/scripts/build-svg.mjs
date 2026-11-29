@@ -90,7 +90,7 @@ const linkMarkup = [
 const bootstrap = "<script><![CDATA[\n            window.__MW_ASSET_BASE__ = " +
 	JSON.stringify(assetPrefix) + ";\n        ]]></script>";
 const classicEntryTag = rewriteResourceTag(
-	'<script src="' + prefixAssetUrl("classic/minason-classic.js") + '"></script>'
+	'<script src="classic/minason-classic.js"></script>'
 );
 const scriptMarkup = [
 	bootstrap,
@@ -115,8 +115,9 @@ if (/<iframe\b[^>]*src=["'][^"']*minason\.online/i.test(svg)) {
 if (/<script\b[^>]*type=["']module["'][^>]*>/i.test(svg) || /rel=["']modulepreload["']/i.test(svg)) {
 	throw new Error("Standalone SVG must contain only classic scripts, not ES modules.");
 }
-if (!svg.includes("classic/minason-classic.js")) {
-	throw new Error("Standalone SVG is missing the classic application bundle.");
+const expectedClassicBundleUrl = assetPrefix + "classic/minason-classic.js";
+if (!svg.includes('src="' + expectedClassicBundleUrl + '"')) {
+	throw new Error("Standalone SVG is missing the classic application bundle at " + expectedClassicBundleUrl);
 }
 
 const outputPath = outputArg ? resolve(repoRoot, outputArg) : resolve(distDir, "minason.online.svg");
