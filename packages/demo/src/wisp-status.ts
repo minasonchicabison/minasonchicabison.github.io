@@ -157,7 +157,7 @@ export async function getWispTransportUrl(input: string): Promise<string> {
 		typeof session !== "object" ||
 		!("path" in session) ||
 		typeof session.path !== "string" ||
-		!/^\\/wisp-session\\/[A-Za-z0-9_-]{40,}\\/$/.test(session.path)
+		!/^\/wisp-session\/[A-Za-z0-9_-]{40,}\/$/.test(session.path)
 	) {
 		throw new Error("Minason Wisp returned an invalid session ticket");
 	}
