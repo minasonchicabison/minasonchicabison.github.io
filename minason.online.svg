@@ -338,10 +338,9 @@
                 <script><![CDATA[
             window.__MW_ASSET_BASE__ = "./app/";
         ]]></script>
-        <script src="https://unpkg.com/@simple-presence/core@0.3.3"></script>
         <script src="./app/scramjet/scramjet.js?v=e9462765558b"></script>
         <script src="./app/controller/controller.api.js?v=e9462765558b"></script>
-        <script src="./app/classic/minason-classic.js"></script>
+        <script src="./app/classic/minason-classic.js?v=20261129-wisp-settings-fix"></script>
       </body>
     </html>
   </foreignObject>
