@@ -2,9 +2,11 @@ const workerUrl = new URL(self.location.href);
 const requestedAssets = workerUrl.searchParams.get("assets") || "./";
 const assetBase = new URL(requestedAssets, workerUrl);
 
+const scopeUrl = new URL(self.registration.scope);
 if (
 	assetBase.origin !== self.location.origin ||
-	!assetBase.pathname.startsWith(self.registration.scope)
+	assetBase.origin !== scopeUrl.origin ||
+	!assetBase.pathname.startsWith(scopeUrl.pathname)
 ) {
 	throw new Error("Minason service worker assets must remain inside its registered scope.");
 }
