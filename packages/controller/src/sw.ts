@@ -161,7 +161,7 @@ addEventListener("message", (e) => {
 	tabs.push(new ControllerReference(init.prefix, init.id, e.ports[0]));
 });
 
-const SCRAMJET_PREFIX = "/~/sj/";
+const SCRAMJET_PREFIX = new URL("~/sj/", self.registration.scope).pathname;
 
 function findTab(pathname: string): ControllerReference | undefined {
 	return tabs.find((tab) => pathname.startsWith(tab.prefix));

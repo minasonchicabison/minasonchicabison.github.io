@@ -16,9 +16,6 @@ import {
 declare const __MW_BUILD_ID__: string;
 
 let app = document.getElementById("app")!;
-const buildAsset = (path: string): string =>
-	path + "?v=" + encodeURIComponent(__MW_BUILD_ID__);
-
 let controller: InstanceType<typeof Controller>;
 const cachePlugin = new HttpCachePlugin();
 
@@ -63,15 +60,16 @@ async function pickWisp(): Promise<string> {
 
 function isCompatibleServiceWorker(
 	worker: ServiceWorker | null,
-	expectedBuildId: string
+	expectedWorkerUrl: URL
 ): worker is ServiceWorker {
 	if (!worker) return false;
 	try {
 		const url = new URL(worker.scriptURL);
 		return (
-			url.origin === location.origin &&
-			url.pathname === "/sw.js" &&
-			url.searchParams.get("v") === expectedBuildId
+			url.origin === expectedWorkerUrl.origin &&
+			url.pathname === expectedWorkerUrl.pathname &&
+			url.searchParams.get("v") === expectedWorkerUrl.searchParams.get("v") &&
+			url.searchParams.get("assets") === expectedWorkerUrl.searchParams.get("assets")
 		);
 	} catch {
 		return false;
@@ -79,12 +77,12 @@ function isCompatibleServiceWorker(
 }
 
 async function waitForController(
-	expectedBuildId: string,
+	expectedWorkerUrl: URL,
 	timeoutMs = 20000
 ): Promise<ServiceWorker> {
 	const currentController = () => {
 		const worker = navigator.serviceWorker.controller;
-		return isCompatibleServiceWorker(worker, expectedBuildId) ? worker : null;
+		return isCompatibleServiceWorker(worker, expectedWorkerUrl) ? worker : null;
 	};
 
 	// Do not start the proxy under an older worker. Its in-memory frame list
@@ -171,14 +169,35 @@ async function init() {
 			throw new Error("This browser does not support the service needed to run Minason Web.");
 		}
 
-		const serviceWorkerUrl = new URL("/sw.js", location.origin);
+		const documentBaseUrl = new URL("./", location.href);
+		const configuredAssetBase =
+			(window as Window & { __MW_ASSET_BASE__?: string }).__MW_ASSET_BASE__ ?? "./";
+		const assetBaseUrl = new URL(configuredAssetBase, documentBaseUrl);
+		if (
+			assetBaseUrl.origin !== documentBaseUrl.origin ||
+			!assetBaseUrl.pathname.startsWith(documentBaseUrl.pathname)
+		) {
+			throw new Error("Minason Web asset paths must stay inside this document's directory.");
+		}
+		const assetPathPrefix =
+			assetBaseUrl.pathname.slice(documentBaseUrl.pathname.length) || "./";
+		const buildAsset = (path: string): string => {
+			const assetPath = path.startsWith("/") ? path.slice(1) : path;
+			const assetUrl = new URL(assetPath, assetBaseUrl);
+			assetUrl.searchParams.set("v", __MW_BUILD_ID__);
+			return assetUrl.href;
+		};
+
+		const serviceWorkerUrl = new URL("sw.js", documentBaseUrl);
+		serviceWorkerUrl.searchParams.set("assets", assetPathPrefix);
 		serviceWorkerUrl.searchParams.set("v", __MW_BUILD_ID__);
 		await navigator.serviceWorker.register(serviceWorkerUrl.href, {
+			scope: documentBaseUrl.pathname,
 			updateViaCache: "none",
 		});
 
 		updateBoot("Preparing your browser engine", "SETTING UP YOUR WORKSPACE", 23);
-		const readySw = await waitForController(__MW_BUILD_ID__);
+		const readySw = await waitForController(serviceWorkerUrl);
 		updateBoot("Finding the fastest available route", "CHECKING NETWORK RELAYS", 39);
 		const wisp = await pickWisp();
 		updateBoot("Connecting your browser", "STARTING NETWORK TRANSPORT", 59);
@@ -199,9 +218,10 @@ async function init() {
 				serviceworker: readySw,
 				transport,
 				config: {
-					scramjetPath: buildAsset("/scramjet/scramjet.js"),
-					injectPath: buildAsset("/controller/controller.inject.js"),
-					wasmPath: buildAsset("/scramjet/scramjet.wasm"),
+					prefix: new URL("~/sj/", documentBaseUrl).pathname,
+					scramjetPath: buildAsset("scramjet/scramjet.js"),
+					injectPath: buildAsset("controller/controller.inject.js"),
+					wasmPath: buildAsset("scramjet/scramjet.wasm"),
 				},
 				scramjetConfig: defaultConfig,
 			});

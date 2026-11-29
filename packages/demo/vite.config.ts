@@ -16,6 +16,7 @@ const buildId =
 	})();
 
 export default {
+	base: "./",
 	define: {
 		__MW_BUILD_ID__: JSON.stringify(buildId),
 	},
@@ -26,12 +27,12 @@ export default {
 				const version = encodeURIComponent(buildId);
 				return html
 					.replace(
-						'src="/scramjet/scramjet.js"',
-						'src="/scramjet/scramjet.js?v=' + version + '"'
+						'src="./scramjet/scramjet.js"',
+						'src="./scramjet/scramjet.js?v=' + version + '"'
 					)
 					.replace(
-						'src="/controller/controller.api.js"',
-						'src="/controller/controller.api.js?v=' + version + '"'
+						'src="./controller/controller.api.js"',
+						'src="./controller/controller.api.js?v=' + version + '"'
 					);
 			},
 		},
