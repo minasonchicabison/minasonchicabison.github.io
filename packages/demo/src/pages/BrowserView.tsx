@@ -90,15 +90,49 @@ function isFaviconImage(value: string): boolean {
 	return /^https?:\/\//i.test(value) || /^data:image\//i.test(value);
 }
 
+function isFaviconImage(value: string): boolean {
+	return /^https?:\/\//i.test(value) || /^data:image\//i.test(value);
+}
+
 const DEFAULT_TAB_TITLE = "Minason Web";
+const DEFAULT_TAB_FAVICON = "./icon.png";
+const TAB_CLOAK_ENABLED_KEY = "mw-tab-cloak-enabled";
+const TAB_CLOAK_TITLE_KEY = "mw-tab-cloak-title";
+const TAB_CLOAK_FAVICON_KEY = "mw-tab-cloak-favicon";
+
+function normalizeCustomFavicon(value: string): string {
+	const candidate = value.trim();
+	if (!candidate) return "";
+	if (/^https:\/\//i.test(candidate)) {
+		try {
+			const url = new URL(candidate);
+			return url.protocol === "https:" && !url.username && !url.password ? url.href : "";
+		} catch {
+			return "";
+		}
+	}
+	if (
+		candidate.length <= 180_000 &&
+		/^data:image\/(?:png|jpeg|gif|webp|x-icon|vnd\.microsoft\.icon);base64,[a-z0-9+/]+={0,2}$/i.test(candidate)
+	) return candidate;
+	return "";
+}
 
 function applyTabIdentity() {
-	document.title = DEFAULT_TAB_TITLE;
-	const faviconLink = document.getElementById("mw-app-favicon") as HTMLLinkElement | null;
-	if (faviconLink) {
-		faviconLink.href =
-			document.contentType === "image/svg+xml" ? "./app/icon.png" : "./icon.png";
+	const enabled = ls.get(TAB_CLOAK_ENABLED_KEY, "false") === "true";
+	const customTitle = ls.get(TAB_CLOAK_TITLE_KEY, DEFAULT_TAB_TITLE).trim();
+	const customFavicon = normalizeCustomFavicon(ls.get(TAB_CLOAK_FAVICON_KEY, ""));
+	document.title = enabled && customTitle ? customTitle.slice(0, 60) : DEFAULT_TAB_TITLE;
+
+	let faviconLink = document.getElementById("mw-app-favicon") as HTMLLinkElement | null;
+	if (!faviconLink) {
+		faviconLink = document.createElement("link");
+		faviconLink.id = "mw-app-favicon";
+		faviconLink.rel = "icon";
+		document.head.appendChild(faviconLink);
 	}
+	faviconLink.removeAttribute("type");
+	faviconLink.href = enabled && customFavicon ? customFavicon : DEFAULT_TAB_FAVICON;
 }
 
 function applyTabAppearance(tab: Tab) {
@@ -523,8 +557,8 @@ function initTabs(el: HTMLElement) {
 
 /* ---------- browser settings ---------- */
 const SETTINGS_CSS = `
-.mws-backdrop{position:fixed;inset:0;z-index:2147482998;background:rgba(2,3,10,.48);backdrop-filter:blur(4px) saturate(115%);-webkit-backdrop-filter:blur(4px) saturate(115%);animation:mws-fade .18s ease}
-.mws{position:fixed;top:88px;right:12px;z-index:2147483000;width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 104px);overflow:auto;padding:18px;border-radius:26px;border:1px solid rgba(255,255,255,.19);background:rgba(17,18,31,.97);backdrop-filter:blur(38px) saturate(180%);-webkit-backdrop-filter:blur(38px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 30px 90px rgba(0,0,0,.78),0 0 38px color-mix(in srgb,var(--mw-accent,#8f7cff) 14%,transparent);color:#f5f5ff;font:500 13px "Manrope Variable",Manrope,system-ui,sans-serif;transform-origin:top right;animation:mws-in .34s cubic-bezier(.2,1.25,.35,1)}
+.mws-backdrop{position:fixed;inset:0;z-index:2147482998;background:rgba(2,3,10,.78);backdrop-filter:blur(4px) saturate(115%);-webkit-backdrop-filter:blur(4px) saturate(115%);animation:mws-fade .18s ease}
+.mws{position:fixed;top:88px;right:12px;z-index:2147483000;width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 104px);overflow:auto;padding:18px;border-radius:26px;border:1px solid rgba(255,255,255,.19);background:#171827;backdrop-filter:blur(38px) saturate(180%);-webkit-backdrop-filter:blur(38px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 30px 90px rgba(0,0,0,.78),0 0 38px color-mix(in srgb,var(--mw-accent,#8f7cff) 14%,transparent);color:#f5f5ff;font:500 13px "Manrope Variable",Manrope,system-ui,sans-serif;transform-origin:top right;animation:mws-in .34s cubic-bezier(.2,1.25,.35,1)}
 @keyframes mws-fade{from{opacity:0}to{opacity:1}}
 @keyframes mws-in{from{transform:translateY(-10px) scale(.96);opacity:0;filter:blur(8px)}to{transform:translateY(0) scale(1);opacity:1;filter:none}}
 .mws-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
@@ -533,12 +567,22 @@ const SETTINGS_CSS = `
 .mws h3{margin:0 0 10px;font-size:10px;font-weight:800;color:#bbbcd2;letter-spacing:.13em;text-transform:uppercase}
 .mws section+section{margin-top:17px;padding-top:15px;border-top:1px solid rgba(255,255,255,.11)}
 .mws .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.mws button{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:14px;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.075);color:inherit;font:600 12px system-ui,sans-serif;cursor:pointer;text-align:left;transition:transform .22s,background .22s,border-color .22s}
+.mws button{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:14px;border:1px solid rgba(255,255,255,.13);background:#25263a;color:inherit;font:600 12px system-ui,sans-serif;cursor:pointer;text-align:left;transition:transform .22s,background .22s,border-color .22s}
 .mws button:hover{background:rgba(255,255,255,.14);transform:translateY(-1px)}
 .mws button.on{border-color:var(--mw-accent);background:color-mix(in srgb,var(--mw-accent) 17%,rgba(255,255,255,.08));box-shadow:0 0 0 2px color-mix(in srgb,var(--mw-accent) 24%,transparent)}
 .mws .d{width:22px;height:22px;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 2px 8px rgba(0,0,0,.4)}
 .mws .row{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 .mws .row button{justify-content:center;text-align:center}
+.mws .mws-tab-form{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+.mws .mws-tab-form label{display:flex;flex-direction:column;gap:6px;color:#b8b8ce;font-size:11px;font-weight:700;grid-column:1/-1;min-width:0}
+.mws input{box-sizing:border-box;width:100%;height:37px;min-width:0;padding:0 10px;border:1px solid rgba(255,255,255,.15);border-radius:11px;background:rgba(4,5,13,.72);color:#fff;font:600 13px system-ui,sans-serif;outline:0}
+.mws input:focus{border-color:var(--mw-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--mw-accent) 25%,transparent)}
+.mws .mws-tab-form button{grid-column:1/-1;justify-content:center;background:color-mix(in srgb,var(--mw-accent) 24%,rgba(255,255,255,.08));border-color:color-mix(in srgb,var(--mw-accent) 55%,transparent);padding:10px}
+.mws .mws-tab-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.mws .mws-tab-actions button{justify-content:center;text-align:center}
+.mws .mws-tab-actions button[data-tab-save]{background:color-mix(in srgb,var(--mw-accent) 24%,rgba(255,255,255,.08));border-color:color-mix(in srgb,var(--mw-accent) 55%,transparent)}
+.mws .mws-saved{min-height:14px;margin-top:8px;color:#8ee6a3;font-size:10.5px;line-height:1.4}
+.mws .mws-hint{margin-top:8px;color:#a8a8c0;font-size:10.5px;line-height:1.5}
 .mws .foot{margin-top:15px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1);font-size:10.5px;line-height:1.55;color:#a9aac0}
 .mws .saved{min-height:14px;margin-top:7px;color:#8ee6a3;font-size:10.5px}
 @media(max-width:720px){.mws{top:82px;right:8px;width:calc(100vw - 16px);max-height:calc(100dvh - 94px);padding:15px;border-radius:21px}}
@@ -573,12 +617,14 @@ function toggleSettings(ev?: Event) {
 	const backdrop = document.createElement("div");
 	backdrop.className = "mws-backdrop";
 	backdrop.setAttribute("aria-hidden", "true");
+	backdrop.style.cssText = "position:fixed;inset:0;z-index:2147482998;background:rgba(0,0,0,.76);";
 	backdrop.addEventListener("click", closeSettings);
 
 	const el = document.createElement("div");
 	el.className = "mws";
 	el.setAttribute("role", "dialog");
 	el.setAttribute("aria-label", "Browser settings");
+	el.style.cssText = "position:fixed;top:82px;right:12px;z-index:2147483000;width:min(380px,calc(100vw - 24px));max-height:calc(100dvh - 98px);overflow:auto;box-sizing:border-box;padding:18px;border:1px solid rgba(255,255,255,.2);border-radius:22px;background:#171827;color:#f5f5ff;font:500 13px system-ui,sans-serif;box-shadow:0 24px 72px rgba(0,0,0,.7);";
 	el.innerHTML =
 		`<div class="mws-head"><strong>Browser settings</strong><button type="button" class="mws-close" aria-label="Close settings">×</button></div>` +
 		`<section><h3>Colorway</h3><div class="g">` +
@@ -590,20 +636,101 @@ function toggleSettings(ev?: Event) {
 		Object.keys(ENGINES)
 			.map((key) => `<button type="button" data-engine="${key}">${ENGINES[key].n}</button>`)
 			.join("") +
-		`</div></section><div class="foot">Theme and search preferences are saved in this browser.</div>`;
-
+		`</div></section>
+		<section>
+			<h3>Tab cloaking</h3>
+			<div class="mws-tab-form">
+				<label>Tab name<input id="mws-tab-title" type="text" maxlength="60" autocomplete="off" placeholder="Google"></label>
+				<label>Favicon URL<input id="mws-tab-favicon" type="text" autocomplete="off" spellcheck="false" placeholder="https://example.com/favicon.png"></label>
+				<label>Or upload an icon<input id="mws-tab-upload" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/x-icon,image/vnd.microsoft.icon"></label>
+			</div>
+			<div class="mws-tab-actions"><button type="button" data-tab-save>Save settings</button><button type="button" data-tab-reset>Reset to Google</button></div>
+			<div class="mws-saved" role="status" aria-live="polite"></div>
+			<div class="mws-hint">Saved only in this browser. This changes Minason’s browser-tab title and icon, not the sites opened inside it. Use HTTPS image links or upload a small PNG, JPEG, GIF, WebP, or ICO file.</div>
+		</section>
+		<div class="foot">Website cookies and storage are kept in this browser profile. Nothing is uploaded to Minason. Clearing this site’s browser data can sign you out and reset settings.</div>`;
 	el.querySelector(".mws-close")!.addEventListener("click", closeSettings);
+
+	const tabTitleInput = el.querySelector<HTMLInputElement>("#mws-tab-title")!;
+	const tabFaviconInput = el.querySelector<HTMLInputElement>("#mws-tab-favicon")!;
+	const tabUploadInput = el.querySelector<HTMLInputElement>("#mws-tab-upload")!;
+	const tabSaved = el.querySelector<HTMLElement>(".mws-saved")!;
+	let uploadedTabFavicon = "";
+	tabTitleInput.value = ls.get(TAB_CLOAK_TITLE_KEY, DEFAULT_TAB_TITLE);
+	const savedTabFavicon = ls.get(TAB_CLOAK_FAVICON_KEY, "");
+	if (savedTabFavicon.startsWith("data:image/")) {
+		uploadedTabFavicon = savedTabFavicon;
+		tabFaviconInput.placeholder = "Uploaded favicon saved";
+	} else {
+		tabFaviconInput.value = savedTabFavicon;
+	}
+	tabFaviconInput.addEventListener("input", () => { uploadedTabFavicon = ""; });
+	tabUploadInput.addEventListener("change", () => {
+		const selectedFile = tabUploadInput.files?.[0];
+		if (!selectedFile) return;
+		const allowedTypes = ["image/png", "image/jpeg", "image/gif", "image/webp", "image/x-icon", "image/vnd.microsoft.icon"];
+		if (!allowedTypes.includes(selectedFile.type)) {
+			tabSaved.textContent = "Choose a PNG, JPEG, GIF, WebP, or ICO image.";
+			tabUploadInput.value = "";
+			return;
+		}
+		if (selectedFile.size > 120 * 1024) {
+			tabSaved.textContent = "That image is too large. Please keep favicon files under 120 KB.";
+			tabUploadInput.value = "";
+			return;
+		}
+		const reader = new FileReader();
+		reader.onload = () => {
+			if (typeof reader.result !== "string") {
+				tabSaved.textContent = "The selected image could not be read.";
+				return;
+			}
+			uploadedTabFavicon = reader.result;
+			tabFaviconInput.value = "";
+			tabFaviconInput.placeholder = "Uploaded icon ready to save";
+			tabSaved.textContent = "Icon ready. Select Save settings to keep it.";
+		};
+		reader.onerror = () => { tabSaved.textContent = "The selected image could not be read."; };
+		reader.readAsDataURL(selectedFile);
+	});
+	el.querySelector<HTMLButtonElement>("[data-tab-save]")!.addEventListener("click", () => {
+		const rawFavicon = uploadedTabFavicon || tabFaviconInput.value.trim();
+		const favicon = normalizeCustomFavicon(rawFavicon);
+		if (rawFavicon && !favicon) {
+			tabSaved.textContent = "Use a valid HTTPS image URL or upload a supported image file.";
+			return;
+		}
+		const title = tabTitleInput.value.trim().slice(0, 60) || DEFAULT_TAB_TITLE;
+		ls.set(TAB_CLOAK_ENABLED_KEY, "true");
+		ls.set(TAB_CLOAK_TITLE_KEY, title);
+		ls.set(TAB_CLOAK_FAVICON_KEY, favicon);
+		applyTabIdentity();
+		tabSaved.textContent = "Saved on this device.";
+	});
+	el.querySelector<HTMLButtonElement>("[data-tab-reset]")!.addEventListener("click", () => {
+		tabTitleInput.value = DEFAULT_TAB_TITLE;
+		tabFaviconInput.value = "";
+		tabFaviconInput.placeholder = "https://example.com/favicon.png";
+		tabUploadInput.value = "";
+		uploadedTabFavicon = "";
+		ls.set(TAB_CLOAK_ENABLED_KEY, "false");
+		ls.set(TAB_CLOAK_TITLE_KEY, DEFAULT_TAB_TITLE);
+		ls.set(TAB_CLOAK_FAVICON_KEY, "");
+		applyTabIdentity();
+		tabSaved.textContent = "Google tab identity restored.";
+	});
+
 	const mark = () => {
-		el.querySelectorAll<HTMLButtonElement>("[data-theme]").forEach((button) => {
-			button.classList.toggle("on", button.dataset.theme === T?.current);
-		});
-		el.querySelectorAll<HTMLButtonElement>("[data-engine]").forEach((button) => {
-			button.classList.toggle("on", button.dataset.engine === engine());
+		el.querySelectorAll<HTMLElement>("button").forEach((button) => {
+			button.classList.toggle(
+				"on",
+				button.dataset.theme === T?.current ||
+					button.dataset.engine === engine()
+			);
 		});
 	};
 	el.addEventListener("click", (event) => {
-		const target = event.target as Element | null;
-		const button = target?.closest("button") as HTMLButtonElement | null;
+		const button = (event.target as HTMLElement).closest("button");
 		if (!button) return;
 		if (button.dataset.theme) T?.set(button.dataset.theme);
 		if (button.dataset.engine) ls.set("mw-engine", button.dataset.engine);
@@ -616,6 +743,7 @@ function toggleSettings(ev?: Event) {
 	pop = el;
 	document.addEventListener("keydown", onSettingsKeydown);
 }
+
 
 // The transport created in index.tsx starts on this selected Wisp endpoint.
 let transportBoundWisp = getActiveWispUrl(demoSettingsStore.wispUrl);
@@ -955,56 +1083,18 @@ function toggleWispPanel(event?: Event) {
 	renderWispPanel(panel);
 }
 
-// Use native document-level delegation for these toolbar controls.
-// This avoids relying on framework click bindings inside SVG foreignObject markup.
-function toggleWispStatusPanel(event?: Event) {
-	event?.stopPropagation();
-	const existing = document.getElementById("mw-wisp-status-panel");
-	if (existing) {
-		existing.remove();
-		return;
-	}
-	const activeUrl = getActiveWispUrl(demoSettingsStore.wispUrl);
-	const status = getWispStatus(activeUrl);
-	const label =
-		status.state === "connected" ? "Connected" :
-		status.state === "connecting" ? "Connecting" :
-		status.state === "failed" ? "Connection failed" : "Not checked";
-	const panel = document.createElement("div");
-	panel.id = "mw-wisp-status-panel";
-	panel.setAttribute("role", "status");
-	panel.style.cssText = "position:fixed;top:82px;left:50%;transform:translateX(-50%);z-index:2147483002;width:min(340px,calc(100vw - 28px));padding:16px;border:1px solid rgba(255,255,255,.17);border-radius:18px;background:rgba(18,19,33,.98);color:#f5f5ff;font:600 12px system-ui,sans-serif;box-shadow:0 18px 54px rgba(0,0,0,.48);";
-	const heading = document.createElement("div");
-	heading.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px";
-	const title = document.createElement("strong");
-	title.textContent = "Wisp connection";
-	const close = document.createElement("button");
-	close.type = "button";
-	close.textContent = "×";
-	close.setAttribute("aria-label", "Close Wisp status");
-	close.style.cssText = "border:0;border-radius:50%;background:rgba(255,255,255,.12);color:white;width:28px;height:28px;font-size:17px;cursor:pointer";
-	close.addEventListener("click", () => panel.remove());
-	heading.append(title, close);
-	const state = document.createElement("p");
-	state.style.cssText = "margin:12px 0 4px;font-size:15px;font-weight:800";
-	state.textContent = label;
-	const endpoint = document.createElement("p");
-	endpoint.style.cssText = "margin:0;color:#aaaac0;font-size:11px;overflow-wrap:anywhere";
-	endpoint.textContent = activeUrl === MINASON_WISP_URL ? "Minason Wisp" : activeUrl;
-	panel.append(heading, state, endpoint);
-	document.body.appendChild(panel);
-}
-
+// Native delegation is a fallback for the SVG foreignObject; JSX click bindings
+// below provide the same action in the normal HTML build.
 function handleToolbarActionClick(event: MouseEvent) {
-	const target = event.target instanceof Element ? event.target : null;
-	if (!target) return;
+	const target = event.target as Element | null;
+	if (!target || typeof target.closest !== "function") return;
 	if (target.closest("#mw-wisp-dot")) {
 		event.preventDefault();
 		event.stopPropagation();
-		toggleWispStatusPanel(event);
+		toggleWispPanel(event);
 		return;
 	}
-	if (target.closest("#mw-settings-button")) {
+	if (target.closest("#mw-settings-button, button[aria-label='Settings']")) {
 		event.preventDefault();
 		event.stopPropagation();
 		toggleSettings(event);
@@ -1074,7 +1164,7 @@ export const Omnibox: Component = function (cx) {
 						class="url-dot failed"
 						aria-label="Wisp connection: not connected. Open Wisp connections."
 						title="Wisp: not connected · Manage connections"
-						
+						on:click={(e: Event) => toggleWispPanel(e)}
 					></button>
 					<input
 						id="search"
@@ -1102,7 +1192,7 @@ export const Omnibox: Component = function (cx) {
 					>
 						<span class="material-symbols-outlined">fullscreen</span>
 					</button>
-					<button type="button" class="nav-btn" id="mw-settings-button" aria-label="Settings">
+					<button type="button" class="nav-btn" id="mw-settings-button" aria-label="Settings" on:click={(e: Event) => toggleSettings(e)}>
 						<span class="material-symbols-outlined">tune</span>
 					</button>
 				</div>
