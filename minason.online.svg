@@ -338,9 +338,9 @@
                 <script><![CDATA[
             window.__MW_ASSET_BASE__ = "./app/";
         ]]></script>
-        <script type="module" crossorigin="" src="./app/assets/index-BdGYb60j.js"></script>
-        <script src="./app/scramjet/scramjet.js?v=41ffaefe7b9c"></script>
-        <script src="./app/controller/controller.api.js?v=41ffaefe7b9c"></script>
+        <script type="module" crossorigin="" src="./app/assets/index-CiHGaov5.js"></script>
+        <script src="./app/scramjet/scramjet.js?v=80b5454e71c0"></script>
+        <script src="./app/controller/controller.api.js?v=80b5454e71c0"></script>
       </body>
     </html>
   </foreignObject>
