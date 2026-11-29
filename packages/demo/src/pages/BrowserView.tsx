@@ -452,9 +452,13 @@ function newTab() {
 		applyTabAppearance(t);
 		t.id === activeId ? sync() : renderStrip();
 	});
-	const catchEscapedLinks = new CatchEscapedLinksPlugin(
-		(url) => new URL(`/?goto=${encodeURIComponent(url.href)}`, location.origin)
-	);
+	const catchEscapedLinks = new CatchEscapedLinksPlugin((url) => {
+		const destination = new URL(location.href);
+		destination.search = "";
+		destination.hash = "";
+		destination.searchParams.set("goto", url.href);
+		return destination;
+	});
 	t.frame = controller.createFrame(iframe, {
 		plugins: [cachePlugin, urlWatcher, catchEscapedLinks],
 	});

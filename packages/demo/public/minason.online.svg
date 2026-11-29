@@ -273,6 +273,7 @@
 				set(cur);
 			})();
         ]]></script>
+              <!--__MW_LINK_TAGS__-->
       </head>
       <body class="light-mode mw-starting">
         <div id="app"></div>
@@ -334,72 +335,8 @@
 				window.addEventListener("mw-initial-error", fail, { once: true });
 			})();
         ]]></script>
-        <script><![CDATA[
-			/* Loader: reads the live site's index.html, then pulls in whatever
-			   (hashed) scripts and stylesheets the current build uses. Survives rebuilds. */
-			(function () {
-				var h = location.hostname;
-				var onSite = /(^|\.)minason\.online$/.test(h) || /\.github\.io$/.test(h) || h === "localhost" || h === "127.0.0.1";
-				/* On jsDelivr (or any other host) everything is pulled from the live site by absolute URL. */
-				var BASES = onSite ? [location.origin + "/"] : ["https://minason.online/", "https://minasonchicabison.github.io/"];
-
-				function fail(msg) { window.dispatchEvent(new CustomEvent("mw-initial-error", { detail: msg })); }
-				function absUrl(u, base) { return new URL(u, base).href; }
-				function loadClassic(u) {
-					return new Promise(function (ok, bad) {
-						var s = document.createElement("script");
-						s.src = u;
-						s.onload = ok;
-						s.onerror = function () { bad(new Error("Could not load " + u)); };
-						document.head.appendChild(s);
-					});
-				}
-				function fetchIndex(i) {
-					if (i >= BASES.length) return Promise.reject(new Error("Could not reach Minason Web."));
-					return fetch(BASES[i], { cache: "no-store" })
-						.then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
-						.then(function (html) { return { base: BASES[i], html: html }; })
-						.catch(function () { return fetchIndex(i + 1); });
-				}
-
-				fetchIndex(0).then(function (res) {
-					var doc = new DOMParser().parseFromString(res.html, "text/html");
-					if (!onSite) {
-						/* Root-relative requests (wasm, /scramjet/, /controller/, assets) must hit the real site, not cdn.jsdelivr.net. */
-						var b = document.createElement("base");
-						b.href = res.base;
-						document.head.insertBefore(b, document.head.firstChild);
-					}
-					var seen = {};
-					[].forEach.call(document.querySelectorAll("link[href]"), function (l) { seen[l.href] = 1; });
-
-					[].forEach.call(doc.querySelectorAll('link[rel="stylesheet"][href], link[rel="modulepreload"][href]'), function (l) {
-						var u = absUrl(l.getAttribute("href"), res.base);
-						if (seen[u]) return;
-						seen[u] = 1;
-						var el = document.createElement("link");
-						el.rel = l.getAttribute("rel");
-						el.href = u;
-						if (el.rel === "modulepreload") el.setAttribute("crossorigin", "");
-						document.head.appendChild(el);
-					});
-
-					var classics = [], modules = [];
-					[].forEach.call(doc.querySelectorAll("script[src]"), function (s) {
-						var u = absUrl(s.getAttribute("src"), res.base);
-						(s.getAttribute("type") === "module" ? modules : classics).push(u);
-					});
-
-					var chain = Promise.resolve();
-					classics.forEach(function (u) { chain = chain.then(function () { return loadClassic(u); }); });
-					modules.forEach(function (u) { chain = chain.then(function () { return import(u); }); });
-					return chain;
-				}).catch(function (e) {
-					console.error(e);
-					fail(e && e.message ? e.message : "Minason Web could not finish starting.");
-				});
-			})();
-        ]]></script>
+                <!--__MW_ASSET_BOOTSTRAP__-->
+        <!--__MW_SCRIPT_TAGS__-->
       </body>
     </html>
   </foreignObject>
