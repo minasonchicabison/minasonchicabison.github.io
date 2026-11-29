@@ -1,0 +1,406 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <foreignObject width="100%" height="100%">
+    <html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+      <head>
+        <script>(function(){const XHTML_NS="http://www.w3.org/1999/xhtml";const d=document;const define=Object["defineProperty"];const root=d.getElementsByTagName("foreignObject")[0].firstElementChild;const originalCreateElement=d.createElement.bind(d);const originalCreateElementNS=d.createElementNS.bind(d);const originalGetElementById=d.getElementById.bind(d);define(d,"head",{get(){return root.querySelector("head")},configurable:true});define(d,"body",{get(){return root.querySelector("body")},configurable:true});define(d,"documentElement",{get(){return root},configurable:true});d.createElement=function(tagName,options){if(typeof tagName==="string"){return originalCreateElementNS(XHTML_NS,tagName,options)}return originalCreateElement(tagName,options)};d.createElementNS=function(namespaceURI,qualifiedName,options){if(namespaceURI==null||namespaceURI===XHTML_NS){return originalCreateElementNS(XHTML_NS,qualifiedName,options)}return originalCreateElementNS(namespaceURI,qualifiedName,options)};d.getElementById=function(id){try{const local=root.querySelector("#"+CSS.escape(id));if(local)return local}catch(e){}return originalGetElementById(id)};})();</script>
+        <style><![CDATA[html,body{margin:0;width:100%;height:100%;overflow:hidden}foreignObject{overflow:visible}]]></style>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link id="mw-app-favicon" rel="icon" href="https://www.google.com/favicon.ico" />
+        <title>Google</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/manrope@5/index.css" />
+        <style><![CDATA[
+			@property --mw-accent { syntax: "<color>"; inherits: true; initial-value: #8f7cff; }
+			@property --mw-g1 { syntax: "<color>"; inherits: true; initial-value: #8f7cff; }
+			@property --mw-g2 { syntax: "<color>"; inherits: true; initial-value: #4f46e5; }
+			@property --mw-bg { syntax: "<color>"; inherits: true; initial-value: #0a0a12; }
+
+			:root {
+				--mw-accent: #8f7cff;
+				--mw-g1: #8f7cff;
+				--mw-g2: #4f46e5;
+				--mw-bg: #0a0a12;
+				--mw-fg: #ececf6;
+				--mw-mut: #9a9ab4;
+				--mw-line: rgba(255, 255, 255, 0.1);
+				--mw-glass: rgba(255, 255, 255, 0.055);
+				--mw-glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(255, 255, 255, 0.03);
+				--mw-spring: cubic-bezier(0.34, 1.5, 0.5, 1);
+				--mw-font: "Manrope Variable", Manrope, system-ui, -apple-system, "Segoe UI", sans-serif;
+				transition: --mw-accent 0.7s, --mw-g1 0.7s, --mw-g2 0.7s, --mw-bg 0.7s;
+			}
+
+			html, body {
+				width: 100%;
+				height: 100%;
+				min-width: 0;
+				min-height: 100%;
+				margin: 0;
+				overflow: hidden;
+				background-color: var(--mw-bg) !important;
+				background-image:
+					radial-gradient(60vmax 42vmax at 4% -14%, color-mix(in srgb, var(--mw-g1) 36%, transparent), transparent),
+					radial-gradient(55vmax 42vmax at 106% 112%, color-mix(in srgb, var(--mw-g2) 32%, transparent), transparent) !important;
+				background-attachment: fixed !important;
+				color: var(--mw-fg);
+				font-family: var(--mw-font) !important;
+			}
+
+			body > div {
+				background: transparent !important;
+				font-family: var(--mw-font) !important;
+			}
+
+			button, input, select, textarea { font-family: inherit !important; }
+
+			::selection { background: color-mix(in srgb, var(--mw-accent) 40%, transparent); }
+
+			:focus-visible { outline: 2px solid var(--mw-accent); outline-offset: 2px; }
+
+			.top-bar {
+				background: linear-gradient(90deg, color-mix(in srgb, var(--mw-accent) 14%, transparent), transparent 70%), var(--mw-glass) !important;
+				backdrop-filter: blur(28px) saturate(190%);
+				-webkit-backdrop-filter: blur(28px) saturate(190%);
+				border: 0 !important;
+				border-bottom: 1px solid var(--mw-line) !important;
+				box-shadow: var(--mw-glass-hi);
+				margin: 0;
+				padding: 5px 8px 4px;
+				gap: 4px !important;
+			}
+
+			.tab-bar { gap: 4px !important; align-items: center !important; }
+
+			.tab-button {
+				color: var(--mw-mut) !important;
+				border: 1px solid transparent !important;
+				border-radius: 999px !important;
+				padding: 0.3em 1em !important;
+				min-height: 30px !important;
+				margin: 0 !important;
+				transition: background 0.25s, color 0.25s, transform 0.4s var(--mw-spring);
+			}
+			.tab-button:hover { background: var(--mw-line) !important; color: var(--mw-fg) !important; }
+			.tab-button:active { transform: scale(0.96); }
+			.tab-button.active {
+				color: var(--mw-fg) !important;
+				background: linear-gradient(180deg, color-mix(in srgb, var(--mw-accent) 30%, transparent), var(--mw-glass)) !important;
+				border-color: var(--mw-line) !important;
+				box-shadow: var(--mw-glass-hi);
+				margin-bottom: 0 !important;
+			}
+
+			.top-bar input,
+			.tab-bar input {
+				background: var(--mw-glass) !important;
+				color: var(--mw-fg) !important;
+				border: 1px solid var(--mw-line) !important;
+				border-radius: 999px !important;
+				padding: 0 14px !important;
+				outline: none !important;
+				box-shadow: var(--mw-glass-hi);
+				transition: box-shadow 0.3s, border-color 0.3s;
+			}
+			.top-bar input:focus,
+			.tab-bar input:focus {
+				border-color: var(--mw-accent) !important;
+				box-shadow: var(--mw-glass-hi), 0 0 0 3px color-mix(in srgb, var(--mw-accent) 32%, transparent), 0 0 24px -4px var(--mw-accent);
+			}
+
+			.tab-panel button:not(.tab-button) {
+				border-radius: 12px;
+				transition: filter 0.22s, transform 0.4s var(--mw-spring);
+			}
+			.tab-panel button:not(.tab-button):active { transform: scale(0.95); }
+
+			.tab-panel { background: transparent; margin: 0; border: 0; border-radius: 0; overflow: hidden; }
+
+			::-webkit-scrollbar { width: 10px; height: 10px; }
+			::-webkit-scrollbar-thumb {
+				background: var(--mw-line);
+				border-radius: 8px;
+				border: 2px solid transparent;
+				background-clip: padding-box;
+			}
+			::-webkit-scrollbar-track { background: transparent; }
+
+			#mw-tabs { display: flex; align-items: center; gap: 6px; padding: 0 2px; min-height: 34px; overflow-x: auto; scrollbar-width: none; }
+			.mwt {
+				display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 6px 0 10px; max-width: 210px; flex: none;
+				border-radius: 999px; border: 1px solid transparent; color: var(--mw-mut); cursor: pointer;
+				font: 600 12.5px var(--mw-font); transition: background 0.25s, color 0.25s, transform 0.4s var(--mw-spring);
+			}
+			.mwt:hover { background: var(--mw-line); color: var(--mw-fg); }
+			.mwt:active { transform: scale(0.97); }
+			.mwt.on {
+				color: var(--mw-fg); border-color: var(--mw-line); box-shadow: var(--mw-glass-hi);
+				background: linear-gradient(180deg, color-mix(in srgb, var(--mw-accent) 30%, transparent), var(--mw-glass));
+			}
+			.mwt-icon { width: 18px; height: 18px; display: grid; place-items: center; flex: none; border-radius: 6px; font-size: 14px; line-height: 1; background: color-mix(in srgb, var(--mw-accent) 13%, transparent); }
+			.mwt-icon img { display: block; width: 18px; height: 18px; object-fit: contain; border-radius: 4px; }
+			.mwt-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+			.mwt-x, .mwt-add {
+				border: 0; background: transparent; color: var(--mw-mut); cursor: pointer; border-radius: 50%;
+				width: 22px; height: 22px; display: grid; place-items: center; font-size: 15px; line-height: 1; padding: 0;
+				transition: background 0.2s, color 0.2s;
+			}
+			.mwt-add { width: 30px; height: 30px; font-size: 20px; flex: none; }
+			.mwt-x:hover, .mwt-add:hover { background: var(--mw-line); color: var(--mw-fg); }
+			.mw-frame { display: none; flex: 1; width: 100%; min-height: 0; border: 0; background: transparent; }
+			.mw-frame.on { display: block; }
+
+			@media (max-width: 900px) {
+				.top-bar { padding: 4px 6px 3px; gap: 3px !important; }
+				.tab-bar { width: 100%; min-width: 0; }
+				#mw-tabs { width: 100%; max-width: 100%; min-width: 0; gap: 4px; }
+				.mwt { max-width: 170px; gap: 6px; font-size: 12px; }
+			}
+			@media (max-width: 640px) {
+				.top-bar { padding: 3px 5px 4px; }
+				#mw-tabs { min-height: 32px; }
+				.mwt { max-width: 138px; height: 30px; gap: 5px; padding: 0 5px 0 7px; font-size: 11px; }
+				.mwt-icon, .mwt-icon img { width: 16px; height: 16px; }
+				.mwt-x { width: 19px; height: 19px; }
+			}
+			@media (max-height: 650px) {
+				.top-bar { padding-top: 3px; padding-bottom: 3px; gap: 2px !important; }
+				#mw-tabs { min-height: 30px; }
+				.mwt { height: 29px; }
+			}
+
+			#mw-boot-screen {
+				position: fixed; inset: 0; z-index: 2147483647; display: grid; place-items: center;
+				overflow: hidden; isolation: isolate; color: #f7f6ff;
+				background: #080812;
+				opacity: 1; visibility: visible; transform: scale(1);
+				transition: opacity .82s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1), visibility 0s linear .82s;
+			}
+			#mw-boot-screen::before, #mw-boot-screen::after {
+				content: ""; position: absolute; z-index: 0; width: min(74vw, 660px); aspect-ratio: 1;
+				border-radius: 50%; filter: blur(65px); opacity: .18; pointer-events: none;
+			}
+			#mw-boot-screen::before { background: var(--mw-g1); transform: translate(-26%, -8%); animation: mwBootDrift 5s ease-in-out infinite alternate; }
+			#mw-boot-screen::after { background: var(--mw-g2); transform: translate(28%, 15%); animation: mwBootDrift 6s ease-in-out infinite alternate-reverse; }
+			.mw-boot-content { position: relative; z-index: 1; width: min(360px, calc(100vw - 48px)); display: flex; flex-direction: column; align-items: center; text-align: center; }
+			.mw-boot-emblem { position: relative; width: 94px; height: 94px; display: grid; place-items: center; margin-bottom: 30px; }
+			.mw-boot-emblem::before, .mw-boot-emblem::after {
+				content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.12);
+			}
+			.mw-boot-emblem::before { inset: -7px; border-color: rgba(255,255,255,.07); }
+			.mw-boot-emblem::after { inset: 4px; border-color: color-mix(in srgb, var(--mw-accent) 38%, transparent); }
+			.mw-boot-spinner {
+				position: absolute; inset: -3px; border-radius: 50%;
+				background: conic-gradient(from 10deg, transparent 0 62%, color-mix(in srgb, var(--mw-accent) 94%, white) 79%, transparent 91%);
+				-webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+				mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+				animation: mwBootSpin 1.25s linear infinite;
+			}
+			.mw-boot-core {
+				width: 64px; height: 64px; display: grid; place-items: center; border-radius: 22px;
+				border: 1px solid rgba(255,255,255,.17);
+				background: linear-gradient(145deg, rgba(255,255,255,.15), rgba(255,255,255,.035));
+				box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 12px 45px rgba(0,0,0,.38), 0 0 38px color-mix(in srgb, var(--mw-accent) 25%, transparent);
+				backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+			}
+			.mw-boot-core span { font: 300 37px/.9 var(--mw-font); letter-spacing: -.09em; padding-right: 3px; color: white; text-shadow: 0 0 24px color-mix(in srgb, var(--mw-accent) 55%, transparent); }
+			.mw-boot-wordmark { font: 800 17px/1 var(--mw-font); letter-spacing: .21em; margin: 0 0 12px 3px; }
+			.mw-boot-wordmark span { color: var(--mw-accent); }
+			.mw-boot-caption { color: rgba(226,224,246,.66); font: 500 11px/1.5 var(--mw-font); letter-spacing: .035em; }
+			.mw-boot-track { position: relative; width: 180px; height: 2px; margin-top: 27px; overflow: hidden; border-radius: 99px; background: rgba(255,255,255,.1); }
+			.mw-boot-track span { position: absolute; inset: 0 auto 0 0; width: 8%; border-radius: inherit; background: linear-gradient(90deg, var(--mw-accent), #fff); box-shadow: 0 0 14px var(--mw-accent); transition: width .72s cubic-bezier(.16,1,.3,1); will-change: width; }
+			.mw-boot-status { display: flex; align-items: center; gap: 8px; margin-top: 17px; color: rgba(200,198,222,.42); font: 700 8px/1 var(--mw-font); letter-spacing: .19em; }
+			.mw-boot-status i { width: 5px; height: 5px; border-radius: 50%; background: var(--mw-accent); box-shadow: 0 0 10px var(--mw-accent); animation: mwBootPulse 1.1s ease-in-out infinite; }
+			#mw-boot-screen.is-finishing .mw-boot-track span { width: 100%; animation: none; }
+			#mw-boot-screen.is-done { opacity: 0 !important; visibility: hidden; transform: scale(1.025); pointer-events: none; }
+			#mw-boot-screen.is-error .mw-boot-status { color: #ffb4b4; }
+			.mw-boot-retry { display: none; margin-top: 22px; padding: 10px 20px; border: 1px solid color-mix(in srgb, var(--mw-accent) 55%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--mw-accent) 20%, transparent); color: white; font: 700 11px var(--mw-font); cursor: pointer; }
+			#mw-boot-screen.is-error .mw-boot-retry { display: inline-flex; }
+			@keyframes mwBootSpin { to { transform: rotate(360deg); } }
+			@keyframes mwBootPulse { 50% { opacity: .35; transform: scale(.72); } }
+			@keyframes mwBootDrift { to { translate: 5% 4%; scale: 1.12; } }
+			@media (prefers-reduced-motion: reduce) {
+				#mw-boot-screen *, #mw-boot-screen::before, #mw-boot-screen::after { animation: none !important; }
+				.mw-boot-track span { width: 100%; transform: none; }
+				* { transition-duration: 0.01ms !important; }
+			}
+			html, body { background: #080812 !important; background-color: #080812 !important; }
+			body.mw-starting > :first-child { visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
+			body.mw-visible > :first-child { visibility: visible !important; animation: mwAppReveal .9s cubic-bezier(.2,.7,.2,1) both; }
+			@keyframes mwAppReveal { from { opacity: 0; transform: translateY(5px) scale(.997); } to { opacity: 1; transform: none; } }
+			#mw-boot-screen { background: #080812 !important; opacity: 1; pointer-events: all !important; backface-visibility: hidden; }
+			#mw-boot-screen.is-error { opacity: 1 !important; visibility: visible !important; }
+			@media (prefers-reduced-motion: reduce) { body.mw-visible > :first-child { animation: none; } }
+        ]]></style>
+        <script><![CDATA[
+			(function () {
+				var P = {
+					golden: { n: "Golden Hour", a: "#8f7cff", g1: "#8f7cff", g2: "#4f46e5", bg: "#0a0a12" },
+					ocean: { n: "Ocean", a: "#38bdf8", g1: "#22d3ee", g2: "#2563eb", bg: "#050b14" },
+					aurora: { n: "Aurora", a: "#34d399", g1: "#2dd4bf", g2: "#7c3aed", bg: "#04100d" },
+					sakura: { n: "Sakura", a: "#f472b6", g1: "#fb7185", g2: "#c026d3", bg: "#140810" },
+					ember: { n: "Ember", a: "#fb923c", g1: "#f97316", g2: "#dc2626", bg: "#120a06" },
+					glacier: { n: "Glacier", a: "#a5b4fc", g1: "#93c5fd", g2: "#818cf8", bg: "#080a12" },
+					mono: { n: "Mono", a: "#e5e7eb", g1: "#9ca3af", g2: "#4b5563", bg: "#0a0a0a" },
+					cyber: { n: "Cyberpunk", a: "#f0abfc", g1: "#ec4899", g2: "#06b6d4", bg: "#100817" },
+					neon: { n: "Neon City", a: "#a3ff12", g1: "#84cc16", g2: "#06b6d4", bg: "#07100b" },
+					ruby: { n: "Ruby Night", a: "#fb7185", g1: "#e11d48", g2: "#7f1d1d", bg: "#12070d" },
+					mint: { n: "Mint Chip", a: "#5eead4", g1: "#34d399", g2: "#0f766e", bg: "#04110f" },
+					sunset: { n: "Afterglow", a: "#fda4af", g1: "#fb7185", g2: "#f59e0b", bg: "#17090e" },
+					cosmic: { n: "Cosmic", a: "#c4b5fd", g1: "#7c3aed", g2: "#2563eb", bg: "#08071a" },
+					forest: { n: "Deep Forest", a: "#86efac", g1: "#16a34a", g2: "#14532d", bg: "#06110a" },
+					icefire: { n: "Ice & Fire", a: "#67e8f9", g1: "#0ea5e9", g2: "#f97316", bg: "#080d17" },
+					ultraviolet: { n: "Ultraviolet", a: "#d8b4fe", g1: "#9333ea", g2: "#db2777", bg: "#10051a" }
+				};
+				var cur = "golden";
+				try { cur = localStorage.getItem("mw-theme") || cur; } catch (e) {}
+				if (!P[cur]) cur = "golden";
+				function vars() {
+					var p = P[cur];
+					return { "--mw-accent": p.a, "--mw-g1": p.g1, "--mw-g2": p.g2, "--mw-bg": p.bg };
+				}
+				function set(id) {
+					if (!P[id]) return;
+					cur = id;
+					var v = vars(), r = document.documentElement.style;
+					for (var k in v) r.setProperty(k, v[k]);
+					try { localStorage.setItem("mw-theme", id); } catch (e) {}
+					window.dispatchEvent(new CustomEvent("mw-theme", { detail: id }));
+					document.querySelectorAll(".mw-sw").forEach(function (b) {
+						b.classList.toggle("on", b.dataset.id === id);
+					});
+				}
+				window.mwTheme = { presets: P, vars: vars, set: set, get current() { return cur; } };
+				set(cur);
+			})();
+        ]]></script>
+      </head>
+      <body class="light-mode mw-starting">
+        <div id="app"></div>
+        <div id="mw-boot-screen" role="status" aria-live="polite" aria-label="Loading Minason Web">
+          <div class="mw-boot-content">
+            <div class="mw-boot-emblem" aria-hidden="true">
+              <div class="mw-boot-spinner"></div>
+              <div class="mw-boot-core"><span>m</span></div>
+            </div>
+            <div class="mw-boot-wordmark">MINASON <span>WEB</span></div>
+            <div class="mw-boot-caption" id="mw-boot-caption">Preparing your workspace</div>
+            <div class="mw-boot-track" aria-hidden="true"><span></span></div>
+            <div class="mw-boot-status" id="mw-boot-status"><i></i> INITIALIZING SESSION</div>
+            <button class="mw-boot-retry" id="mw-boot-retry" type="button">Reload Minason Web</button>
+          </div>
+        </div>
+        <script><![CDATA[
+			(function () {
+				var screen = document.getElementById("mw-boot-screen");
+				if (!screen) return;
+				var caption = document.getElementById("mw-boot-caption");
+				var status = document.getElementById("mw-boot-status");
+				var retry = document.getElementById("mw-boot-retry");
+				var started = performance.now(), finished = false;
+				var bootMessages = ["Waking up your browser","Finding the fastest connection","Preparing your workspace","Getting your tabs ready","Polishing the first-load experience"];
+				var bootMessageIndex = 0;
+				var bootMessageTimer = window.setInterval(function () {
+					if (screen.classList.contains("is-finishing") || screen.classList.contains("is-error")) { window.clearInterval(bootMessageTimer); return; }
+					if (caption) caption.textContent = bootMessages[bootMessageIndex++ % bootMessages.length];
+				}, 950);
+				function finish() {
+					if (finished) return;
+					finished = true;
+					window.setTimeout(function () {
+						window.clearInterval(bootMessageTimer);
+						if (caption) caption.textContent = "Your workspace is ready";
+						if (status) status.textContent = "READY TO EXPLORE";
+						screen.classList.add("is-finishing");
+						window.setTimeout(function () {
+							document.body.classList.remove("mw-starting");
+							document.body.classList.add("mw-visible");
+							screen.classList.add("is-done");
+							window.setTimeout(function () { screen.remove(); }, 950);
+						}, 720);
+					}, Math.max(0, 4300 - (performance.now() - started)));
+				}
+				function fail(event) {
+					if (finished) return;
+					finished = true;
+					var reason = event && event.detail ? String(event.detail) : "Minason Web could not finish starting.";
+					if (caption) caption.textContent = reason.slice(0, 120);
+					window.clearInterval(bootMessageTimer);
+					if (status) status.textContent = "STARTUP NEEDS A RETRY";
+					document.body.classList.add("mw-starting");
+					screen.classList.add("is-error");
+				}
+				if (retry) retry.addEventListener("click", function () { location.reload(); });
+				window.addEventListener("mw-initial-ready", finish, { once: true });
+				window.addEventListener("mw-initial-error", fail, { once: true });
+			})();
+        ]]></script>
+        <script><![CDATA[
+			/* Loader: reads the live site's index.html, then pulls in whatever
+			   (hashed) scripts and stylesheets the current build uses. Survives rebuilds. */
+			(function () {
+				var h = location.hostname;
+				var onSite = /(^|\.)minason\.online$/.test(h) || /\.github\.io$/.test(h) || h === "localhost" || h === "127.0.0.1";
+				/* On jsDelivr (or any other host) everything is pulled from the live site by absolute URL. */
+				var BASES = onSite ? [location.origin + "/"] : ["https://minason.online/", "https://minasonchicabison.github.io/"];
+
+				function fail(msg) { window.dispatchEvent(new CustomEvent("mw-initial-error", { detail: msg })); }
+				function absUrl(u, base) { return new URL(u, base).href; }
+				function loadClassic(u) {
+					return new Promise(function (ok, bad) {
+						var s = document.createElement("script");
+						s.src = u;
+						s.onload = ok;
+						s.onerror = function () { bad(new Error("Could not load " + u)); };
+						document.head.appendChild(s);
+					});
+				}
+				function fetchIndex(i) {
+					if (i >= BASES.length) return Promise.reject(new Error("Could not reach Minason Web."));
+					return fetch(BASES[i], { cache: "no-store" })
+						.then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+						.then(function (html) { return { base: BASES[i], html: html }; })
+						.catch(function () { return fetchIndex(i + 1); });
+				}
+
+				fetchIndex(0).then(function (res) {
+					var doc = new DOMParser().parseFromString(res.html, "text/html");
+					if (!onSite) {
+						/* Root-relative requests (wasm, /scramjet/, /controller/, assets) must hit the real site, not cdn.jsdelivr.net. */
+						var b = document.createElement("base");
+						b.href = res.base;
+						document.head.insertBefore(b, document.head.firstChild);
+					}
+					var seen = {};
+					[].forEach.call(document.querySelectorAll("link[href]"), function (l) { seen[l.href] = 1; });
+
+					[].forEach.call(doc.querySelectorAll('link[rel="stylesheet"][href], link[rel="modulepreload"][href]'), function (l) {
+						var u = absUrl(l.getAttribute("href"), res.base);
+						if (seen[u]) return;
+						seen[u] = 1;
+						var el = document.createElement("link");
+						el.rel = l.getAttribute("rel");
+						el.href = u;
+						if (el.rel === "modulepreload") el.setAttribute("crossorigin", "");
+						document.head.appendChild(el);
+					});
+
+					var classics = [], modules = [];
+					[].forEach.call(doc.querySelectorAll("script[src]"), function (s) {
+						var u = absUrl(s.getAttribute("src"), res.base);
+						(s.getAttribute("type") === "module" ? modules : classics).push(u);
+					});
+
+					var chain = Promise.resolve();
+					classics.forEach(function (u) { chain = chain.then(function () { return loadClassic(u); }); });
+					modules.forEach(function (u) { chain = chain.then(function () { return import(u); }); });
+					return chain;
+				}).catch(function (e) {
+					console.error(e);
+					fail(e && e.message ? e.message : "Minason Web could not finish starting.");
+				});
+			})();
+        ]]></script>
+      </body>
+    </html>
+  </foreignObject>
+</svg>
