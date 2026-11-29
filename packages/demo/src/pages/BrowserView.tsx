@@ -177,41 +177,31 @@ let presenceSdkPromise: Promise<any> | null = null;
 let presenceClient: { getCount(): number; destroy(): void } | null = null;
 
 function loadPresenceSdk(): Promise<any> {
-	const existing = (window as any).__mwSimplePresenceSDK;
+	const existing = (window as any).SimplePresence;
 	if (existing?.SimplePresence) return Promise.resolve(existing);
 	if (presenceSdkPromise) return presenceSdkPromise;
 
 	presenceSdkPromise = new Promise((resolve, reject) => {
-		const eventName = "mw-simple-presence-sdk-ready";
-		const onReady = () => {
-			window.removeEventListener(eventName, onReady);
-			const sdk = (window as any).__mwSimplePresenceSDK;
-			if (sdk?.SimplePresence) resolve(sdk);
-			else reject(new Error("Simple Presence module loaded without its API"));
-		};
 		const script = document.createElement("script");
-		script.type = "module";
-		script.textContent =
-			'import { SimplePresence } from "https://esm.sh/@simple-presence/core@0.3.3?bundle";\n' +
-			'(window).__mwSimplePresenceSDK = { SimplePresence };\n' +
-			'window.dispatchEvent(new Event("' + eventName + '"));';
-		window.addEventListener(eventName, onReady, { once: true });
-		script.onerror = () => {
-			window.removeEventListener(eventName, onReady);
-			reject(new Error("Simple Presence ES module could not be loaded"));
+		script.src = "https://unpkg.com/@simple-presence/core@0.3.3";
+		script.async = true;
+		script.crossOrigin = "anonymous";
+		script.onload = () => {
+			const sdk = (window as any).SimplePresence;
+			if (sdk?.SimplePresence) resolve(sdk);
+			else reject(new Error("Simple Presence classic script did not expose its API"));
 		};
+		script.onerror = () => reject(new Error("Simple Presence script could not be loaded"));
 		document.head.appendChild(script);
+	}).catch((error) => {
+		presenceSdkPromise = null;
+		throw error;
 	});
+
 	return presenceSdkPromise;
 }
 
 async function startPresence() {
-	// Chrome does not support module scripts in standalone SVG/XML documents.
-	// The live-presence counter is optional, so leave it disabled in SVG mode.
-	if (
-		document.contentType === "image/svg+xml" ||
-		document.documentElement.namespaceURI === "http://www.w3.org/2000/svg"
-	) return;
 	if (presenceClient) return;
 	if (!SIMPLE_PRESENCE_APP_KEY || SIMPLE_PRESENCE_APP_KEY === "YOUR_SIMPLE_PRESENCE_APP_KEY") {
 		console.info("Minason Web: add the Simple Presence app key to enable the live active-users count.");
@@ -1087,6 +1077,27 @@ function toggleWispPanel(event?: Event) {
 	renderWispPanel(panel);
 }
 
+// Use native document-level delegation for these toolbar controls.
+// This avoids relying on framework click bindings inside SVG foreignObject markup.
+function handleToolbarActionClick(event: MouseEvent) {
+	const target = event.target instanceof Element ? event.target : null;
+	if (!target) return;
+
+	if (target.closest("#mw-wisp-dot")) {
+		event.preventDefault();
+		event.stopPropagation();
+		toggleWispPanel(event);
+		return;
+	}
+
+	if (target.closest("#mw-settings-button")) {
+		event.preventDefault();
+		event.stopPropagation();
+		toggleSettings(event);
+	}
+}
+document.addEventListener("click", handleToolbarActionClick, true);
+
 let lastWispRefresh = 0;
 function refreshActiveWispStatus() {
 	updateWispDot();
@@ -1149,7 +1160,7 @@ export const Omnibox: Component = function (cx) {
 						class="url-dot failed"
 						aria-label="Wisp connection: not connected. Open Wisp connections."
 						title="Wisp: not connected · Manage connections"
-						on:click={(e: Event) => toggleWispPanel(e)}
+						
 					></button>
 					<input
 						id="search"
@@ -1177,7 +1188,7 @@ export const Omnibox: Component = function (cx) {
 					>
 						<span class="material-symbols-outlined">fullscreen</span>
 					</button>
-					<button type="button" class="nav-btn" aria-label="Settings" on:click={(e: Event) => toggleSettings(e)}>
+					<button type="button" class="nav-btn" id="mw-settings-button" aria-label="Settings">
 						<span class="material-symbols-outlined">tune</span>
 					</button>
 				</div>
