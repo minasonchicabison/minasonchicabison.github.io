@@ -17,4 +17,3 @@ export type SourceMaps = Record<string, Rewrite[]>;
 export declare const enabled: (client: ScramjetClient) => boolean;
 export default function (client: ScramjetClient, self: Self): void;
 export {};
- {};

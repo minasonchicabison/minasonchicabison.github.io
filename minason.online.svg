@@ -339,8 +339,8 @@
             window.__MW_ASSET_BASE__ = "./app/";
         ]]></script>
         <script src="https://unpkg.com/@simple-presence/core@0.3.3"></script>
-        <script src="./app/scramjet/scramjet.js?v=970a3484afd6"></script>
-        <script src="./app/controller/controller.api.js?v=970a3484afd6"></script>
+        <script src="./app/scramjet/scramjet.js?v=e6e380597e1c"></script>
+        <script src="./app/controller/controller.api.js?v=e6e380597e1c"></script>
         <script src="./app/classic/minason-classic.js"></script>
       </body>
     </html>
