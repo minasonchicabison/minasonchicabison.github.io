@@ -1,4 +1,4 @@
-import { cp, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -15,6 +15,7 @@ if (!assetPrefix.startsWith("./") || !assetPrefix.endsWith("/") || assetPrefix.i
 
 // Keep the complete IIFE output (including any CSS and emitted assets) together.
 const classicOutputDir = resolve(distDir, "classic");
+await rm(classicOutputDir, { recursive: true, force: true });
 await cp(classicDir, classicOutputDir, { recursive: true, force: true });
 
 const html = await readFile(resolve(distDir, "index.html"), "utf8");
