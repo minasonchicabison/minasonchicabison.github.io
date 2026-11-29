@@ -780,8 +780,8 @@ async function rebindTransportToActiveWisp() {
 
 /* ---------- Wisp connection panel ---------- */
 const WISP_PANEL_CSS = `
-.mww-backdrop{position:fixed;inset:0;z-index:2147482998;background:rgba(2,3,10,.46);backdrop-filter:blur(4px) saturate(115%);-webkit-backdrop-filter:blur(4px) saturate(115%);animation:mww-fade .18s ease}
-.mww{position:fixed;top:88px;right:clamp(8px,1.2vw,16px);z-index:2147483000;width:min(410px,calc(100vw - 24px));max-height:min(76dvh,620px);overflow:auto;padding:clamp(12px,1.2vw,18px);border-radius:25px;border:1px solid rgba(255,255,255,.14);background:rgba(20,20,34,.9);backdrop-filter:blur(34px) saturate(190%);-webkit-backdrop-filter:blur(34px) saturate(190%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 28px 70px rgba(0,0,0,.58);color:#ececf6;font:500 12.5px "Manrope Variable",Manrope,system-ui,sans-serif;transform-origin:top right;animation:mww-in .42s cubic-bezier(.2,1.3,.35,1)}
+.mww-backdrop{position:fixed;inset:0;z-index:2147482998;background:rgba(0,0,0,.76);backdrop-filter:blur(4px) saturate(115%);-webkit-backdrop-filter:blur(4px) saturate(115%);animation:mww-fade .18s ease}
+.mww{position:fixed;top:88px;right:clamp(8px,1.2vw,16px);z-index:2147483000;width:min(410px,calc(100vw - 24px));max-height:min(76dvh,620px);overflow:auto;padding:clamp(12px,1.2vw,18px);border-radius:25px;border:1px solid rgba(255,255,255,.14);background:#171827;backdrop-filter:blur(34px) saturate(190%);-webkit-backdrop-filter:blur(34px) saturate(190%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 28px 70px rgba(0,0,0,.58);color:#ececf6;font:500 12.5px "Manrope Variable",Manrope,system-ui,sans-serif;transform-origin:top right;animation:mww-in .42s cubic-bezier(.2,1.3,.35,1)}
 @keyframes mww-fade{from{opacity:0}to{opacity:1}}
 @keyframes mww-in{from{transform:translateY(-9px) scale(.94);opacity:0;filter:blur(8px)}to{transform:translateY(0) scale(1);opacity:1;filter:none}}
 .mww-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:14px}
@@ -789,7 +789,7 @@ const WISP_PANEL_CSS = `
 .mww-head small,.mww-sub{display:block;margin-top:3px;color:#a5a5bd;font-size:11px;line-height:1.5}
 .mww-close{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);color:inherit;font-size:18px;cursor:pointer}
 .mww-list{display:flex;flex-direction:column;gap:8px}
-.mww-item{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px;border:1px solid rgba(255,255,255,.09);border-radius:15px;background:rgba(255,255,255,.045)}
+.mww-item{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px;border:1px solid rgba(255,255,255,.09);border-radius:15px;background:#24263a}
 .mww-light{width:8px;height:8px;border-radius:50%;background:#ff453a;box-shadow:0 0 10px currentColor;color:#ff453a}
 .mww-light.connecting{background:#ffd60a;color:#ffd60a;animation:mww-pulse 1.1s ease-in-out infinite}
 .mww-light.connected{background:#30d158;color:#30d158}
