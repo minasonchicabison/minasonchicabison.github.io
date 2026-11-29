@@ -64,7 +64,10 @@ if (!scripts.some((tag) => /controller\.api\.js(?:\?|["'])/i.test(tag))) {
 const linkMarkup = links.map(rewriteResourceTag).join("\n        ");
 const bootstrap = "<script><![CDATA[\n            window.__MW_ASSET_BASE__ = " +
 	JSON.stringify(assetPrefix) + ";\n        ]]></script>";
-const scriptMarkup = [bootstrap, ...scripts.map(rewriteResourceTag)].join("\n        ");
+const scriptMarkup = [
+	bootstrap,
+	...scripts.map((tag) => rewriteResourceTag(tag) + "</script>"),
+].join("\n        ");
 
 if (!svg.includes("<!--__MW_LINK_TAGS__-->") ||
 	!svg.includes("<!--__MW_ASSET_BOOTSTRAP__-->") ||
