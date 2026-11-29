@@ -1,4 +1,4 @@
-import { WISP_URLS } from "./store";
+import { MINASON_WISP_API, MINASON_WISP_URL, WISP_URLS } from "./store";
 
 export type WispConnectionState =
 	| "idle"
@@ -132,8 +132,42 @@ export function removeCustomWispUrl(url: string) {
 	publish();
 }
 
+// Resolves a built-in managed relay to a short-lived session URL. The permanent
+// WISP_TOKEN remains in the server's environment and is never sent to this browser.
+export async function getWispTransportUrl(input: string): Promise<string> {
+	if (input !== MINASON_WISP_URL) {
+		const normalized = normalizeWispUrl(input);
+		if (!normalized) throw new Error("Invalid Wisp WebSocket URL");
+		return normalized;
+	}
+
+	const response = await fetch(`${MINASON_WISP_API}/session`, {
+		method: "POST",
+		mode: "cors",
+		cache: "no-store",
+		credentials: "omit",
+	});
+	if (!response.ok) {
+		throw new Error(`Minason Wisp session request failed (${response.status})`);
+	}
+
+	const session: unknown = await response.json();
+	if (
+		!session ||
+		typeof session !== "object" ||
+		!("path" in session) ||
+		typeof session.path !== "string" ||
+		!/^\\/wisp-session\\/[A-Za-z0-9_-]{40,}\\/$/.test(session.path)
+	) {
+		throw new Error("Minason Wisp returned an invalid session ticket");
+	}
+
+	return `wss://${new URL(MINASON_WISP_API).host}${session.path}`;
+}
+
 export function connectWisp(input: string, timeoutMs = 6000): Promise<boolean> {
-	const url = normalizeWispUrl(input);
+	// The built-in Minason selector is a logical ID; custom endpoints are normal WSS URLs.
+	const url = input === MINASON_WISP_URL ? input : normalizeWispUrl(input);
 	if (!url) return Promise.resolve(false);
 
 	const existing = sockets.get(url);
@@ -149,117 +183,134 @@ export function connectWisp(input: string, timeoutMs = 6000): Promise<boolean> {
 
 	setState(url, "connecting");
 
-	const task = new Promise<boolean>((resolve) => {
-		let settled = false;
-		let socket: WebSocket | null = null;
-		let timer = 0;
-
-		const cleanupAttempt = () => {
-			window.clearTimeout(timer);
-			if (socket) {
-				socket.onmessage = null;
-				socket.onerror = null;
-				socket.onclose = null;
-			}
-		};
-
-		const fail = (message: string) => {
-			if (settled) return;
-			settled = true;
-			cleanupAttempt();
-			try {
-				socket?.close();
-			} catch {}
-			setState(url, "failed", message);
-			resolve(false);
-		};
-
+	const task = (async (): Promise<boolean> => {
+		let endpoint: string;
 		try {
-			// No subprotocol means Wisp v1. Wisp v2 servers are required to
-			// continue accepting v1 clients, avoiding a fragile custom INFO exchange.
-			socket = new WebSocket(url);
-			socket.binaryType = "arraybuffer";
+			endpoint = await getWispTransportUrl(url);
 		} catch (error) {
-			fail(error instanceof Error ? error.message : "WebSocket could not be created");
-			return;
+			setState(
+				url,
+				"failed",
+				error instanceof Error ? error.message : "Could not create a Minason Wisp session"
+			);
+			return false;
 		}
 
-		const ws = socket;
-		if (!ws) {
-			fail("WebSocket connection could not be created");
-			return;
-		}
+		return await new Promise<boolean>((resolve) => {
+			let settled = false;
+			let socket: WebSocket | null = null;
+			let timer = 0;
 
-		timer = window.setTimeout(
-			() => fail("Wisp handshake timed out"),
-			timeoutMs
-		);
+			const cleanupAttempt = () => {
+				window.clearTimeout(timer);
+				if (socket) {
+					socket.onmessage = null;
+					socket.onerror = null;
+					socket.onclose = null;
+				}
+			};
 
-		ws.onmessage = async (event: MessageEvent) => {
+			const fail = (message: string) => {
+				if (settled) return;
+				settled = true;
+				cleanupAttempt();
+				try {
+					socket?.close();
+				} catch {}
+				setState(url, "failed", message);
+				resolve(false);
+			};
+
 			try {
-				let bytes: Uint8Array;
-				if (event.data instanceof ArrayBuffer) {
-					bytes = new Uint8Array(event.data);
-				} else if (event.data instanceof Blob) {
-					bytes = new Uint8Array(await event.data.arrayBuffer());
-				} else {
-					return;
-				}
-
-				// Wisp packets have a 5-byte header. CONTINUE carries a
-				// 4-byte receive-window value and is the v1 ready signal.
-				if (bytes.length < 9) return;
-				const view = new DataView(
-					bytes.buffer,
-					bytes.byteOffset,
-					bytes.byteLength
-				);
-				const type = view.getUint8(0);
-				const streamId = view.getUint32(1, true);
-				if (streamId !== 0) return;
-
-				if (type === 0x03) {
-					if (settled || ws.readyState !== WebSocket.OPEN) return;
-					settled = true;
-					window.clearTimeout(timer);
-					sockets.set(url, ws);
-					setState(url, "connected");
-					resolve(true);
-				} else if (type === 0x04) {
-					if (settled) {
-						sockets.delete(url);
-						setState(url, "failed", "Wisp server closed the connection");
-						try { ws.close(); } catch {}
-					} else {
-						fail("Wisp server rejected the connection");
-					}
-				} else if (type === 0x05) {
-					fail("Server sent Wisp v2 INFO instead of the v1 handshake");
-				}
+				// No subprotocol means Wisp v1. The managed ticket is bound to
+				// this site's Origin and expires after a few minutes.
+				socket = new WebSocket(endpoint);
+				socket.binaryType = "arraybuffer";
 			} catch (error) {
-				fail(error instanceof Error ? error.message : "Invalid Wisp response");
+				fail(error instanceof Error ? error.message : "WebSocket could not be created");
+				return;
 			}
-		};
 
-		ws.onerror = () => {
-			if (!settled) fail("WebSocket connection failed");
-			else if (ws.readyState !== WebSocket.OPEN) {
-				sockets.delete(url);
-				setState(url, "failed", "Wisp connection error");
+			const ws = socket;
+			if (!ws) {
+				fail("WebSocket connection could not be created");
+				return;
 			}
-		};
 
-		ws.onclose = () => {
-			if (!settled) {
-				fail("Wisp server closed before completing its handshake");
-			} else if (sockets.get(url) === socket) {
-				sockets.delete(url);
-				setState(url, "failed", "Wisp connection closed");
-			}
-		};
-	});
+			timer = window.setTimeout(
+				() => fail("Wisp handshake timed out"),
+				timeoutMs
+			);
+
+			ws.onmessage = async (event: MessageEvent) => {
+				try {
+					let bytes: Uint8Array;
+					if (event.data instanceof ArrayBuffer) {
+						bytes = new Uint8Array(event.data);
+					} else if (event.data instanceof Blob) {
+						bytes = new Uint8Array(await event.data.arrayBuffer());
+					} else {
+						return;
+					}
+
+					// Wisp packets have a 5-byte header. CONTINUE carries a
+					// 4-byte receive-window value and is the v1 ready signal.
+					if (bytes.length < 9) return;
+					const view = new DataView(
+						bytes.buffer,
+						bytes.byteOffset,
+						bytes.byteLength
+					);
+					const type = view.getUint8(0);
+					const streamId = view.getUint32(1, true);
+					if (streamId !== 0) return;
+
+					if (type === 0x03) {
+						if (settled || ws.readyState !== WebSocket.OPEN) return;
+						settled = true;
+						window.clearTimeout(timer);
+						sockets.set(url, ws);
+						setState(url, "connected");
+						resolve(true);
+					} else if (type === 0x04) {
+						if (settled) {
+							sockets.delete(url);
+							setState(url, "failed", "Wisp server closed the connection");
+							try { ws.close(); } catch {}
+						} else {
+							fail("Wisp server rejected the connection");
+						}
+					} else if (type === 0x05) {
+						fail("Server sent Wisp v2 INFO instead of the v1 handshake");
+					}
+				} catch (error) {
+					fail(error instanceof Error ? error.message : "Invalid Wisp response");
+				}
+			};
+
+			ws.onerror = () => {
+				if (!settled) fail("WebSocket connection failed");
+				else if (ws.readyState !== WebSocket.OPEN) {
+					sockets.delete(url);
+					setState(url, "failed", "Wisp connection error");
+				}
+			};
+
+			ws.onclose = () => {
+				if (!settled) {
+					fail("Wisp server closed before completing its handshake");
+				} else if (sockets.get(url) === socket) {
+					sockets.delete(url);
+					setState(url, "failed", "Wisp connection closed");
+				}
+			};
+		});
+	})();
 
 	pending.set(url, task);
-	void task.then(() => pending.delete(url));
+	void task.then(
+		() => pending.delete(url),
+		() => pending.delete(url)
+	);
 	return task;
 }
