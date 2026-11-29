@@ -5,7 +5,7 @@
 	"packageManager": "pnpm@10.12.1",
 	"license": "AGPL-3.0-only",
 	"scripts": {
-		"build": "vite build && node scripts/build-svg.mjs"
+		"build": "vite build && vite build --config vite.svg.config.ts && node scripts/build-svg.mjs"
 	},
 	"devDependencies": {
 		"vite": "^7.3.1",

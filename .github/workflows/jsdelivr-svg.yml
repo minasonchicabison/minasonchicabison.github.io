@@ -68,6 +68,7 @@ jobs:
       - name: Validate generated SVG XML and layout
         run: |
           python3 - <<'PY'
+          import re
           import xml.etree.ElementTree as ET
           from pathlib import Path
 
@@ -78,12 +79,15 @@ jobs:
               assert "<!--__MW_" not in source, f"Unexpanded placeholder in {name}"
               assert "window.__MW_ASSET_BASE__" in source, f"Missing asset base in {name}"
               assert not ('<iframe src="https://minason.online/' in source), f"Live-site iframe in {name}"
-              print(f"XML OK: {name}")
+              assert "classic/minason-classic.js" in source, f"Missing classic app bundle in {name}"
+              assert not re.search(r'<script\b[^>]*\btype=["\']module["\']', source, re.I), f"Module script in {name}"
+              assert not re.search(r'\brel=["\']modulepreload["\']', source, re.I), f"Module preload in {name}"
+              print(f"XML/classic-script OK: {name}")
           PY
       - name: Commit generated jsDelivr files
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
-          if [[ -n "$(git status --porcelain -- app sw.js minason.online.svg)" ]]; then
+          if [[ -n "$(git status --porcelain -- app sw.js minason.online.svg) " ]]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add app sw.js minason.online.svg

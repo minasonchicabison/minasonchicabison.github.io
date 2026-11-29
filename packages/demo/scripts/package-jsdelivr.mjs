@@ -26,6 +26,7 @@ for (const required of [
 	"controller/controller.inject.js",
 	"scramjet/scramjet.js",
 	"scramjet/scramjet.wasm",
+	"classic/minason-classic.js",
 ]) {
 	try {
 		await stat(join(appDir, required));
