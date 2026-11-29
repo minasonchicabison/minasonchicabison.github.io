@@ -47,7 +47,7 @@
 			}
 
 			body > div {
-				background: transparent !important;
+				background: var(--mw-bg) !important;
 				font-family: var(--mw-font) !important;
 			}
 
