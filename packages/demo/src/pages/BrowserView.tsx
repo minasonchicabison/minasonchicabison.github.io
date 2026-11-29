@@ -6,7 +6,7 @@ import {
 import { cachePlugin, controller, getTransport } from "..";
 import homepage from "./homepage.html?raw";
 import type { Frame } from "@mercuryworkshop/scramjet-controller";
-import { demoSettingsStore } from "../store";
+import { demoSettingsStore, MINASON_WISP_URL } from "../store";
 import {
 	addCustomWispUrl,
 	connectWisp,
@@ -14,6 +14,7 @@ import {
 	getAllWispUrls,
 	getCustomWispUrls,
 	getWispStatus,
+	getWispTransportUrl,
 	removeCustomWispUrl,
 	setActiveWispUrl,
 } from "../wisp-status";
@@ -756,7 +757,8 @@ async function rebindTransportToActiveWisp() {
 		await controller.wait();
 		const saved = localStorage.getItem("mw-transport");
 		const kind = saved === "epoxy" ? "epoxy" : "libcurl";
-		const transport = getTransport(url, kind);
+		const transportUrl = await getWispTransportUrl(url);
+		const transport = getTransport(transportUrl, kind);
 		await transport.init();
 		controller.setTransport(transport);
 		transportBoundWisp = url;
@@ -921,7 +923,7 @@ function renderWispPanel(panel: HTMLDivElement) {
 		light.className = "mww-light " + status.state;
 		const detail = document.createElement("div");
 		detail.className = "mww-endpoint";
-		detail.textContent = url.replace(/^wss?:\/\//, "");
+		detail.textContent = url === MINASON_WISP_URL ? "Minason Wisp" : url.replace(/^wss?:\/\//, "");
 		const state = document.createElement("span");
 		state.className = "mww-state";
 		state.textContent =
