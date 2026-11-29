@@ -338,9 +338,22 @@
                 <script><![CDATA[
             window.__MW_ASSET_BASE__ = "./app/";
         ]]></script>
-        <script type="module" crossorigin="" src="./app/assets/index-CiHGaov5.js"></script>
-        <script src="./app/scramjet/scramjet.js?v=80b5454e71c0"></script>
-        <script src="./app/controller/controller.api.js?v=80b5454e71c0"></script>
+        <script src="./app/scramjet/scramjet.js?v=759cac0cde6c"></script>
+        <script src="./app/controller/controller.api.js?v=759cac0cde6c"></script>
+        <script><![CDATA[
+            (function () {
+                var entry = document.createElement('script');
+                entry.type = 'module';
+                entry.src = "./app/assets/index-DBri6420.js";
+                entry.crossOrigin = 'anonymous';
+                entry.addEventListener('error', function () {
+                    var message = 'Could not load Minason Web module: ' + entry.src;
+                    console.error(message);
+                    window.dispatchEvent(new CustomEvent('mw-initial-error', { detail: message }));
+                }, { once: true });
+                document.head.appendChild(entry);
+            })();
+        ]]></script>
       </body>
     </html>
   </foreignObject>
