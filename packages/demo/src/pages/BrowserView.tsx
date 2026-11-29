@@ -88,18 +88,14 @@ function isFaviconImage(value: string): boolean {
 }
 
 const DEFAULT_TAB_TITLE = "Minason Web";
-const TAB_LABEL_KEY = "mw-tab-label";
-const TAB_FAVICON_KEY = "mw-tab-favicon";
 
 function applyTabIdentity() {
-	const label = ls.get(TAB_LABEL_KEY, "").trim().slice(0, 48);
-	document.title = label || DEFAULT_TAB_TITLE;
+	// Keep the actual browser tab identity consistent; do not apply custom
+	// labels or favicons that could disguise the active browsing session.
+	document.title = DEFAULT_TAB_TITLE;
 	const faviconLink = document.getElementById("mw-app-favicon") as HTMLLinkElement | null;
 	if (faviconLink) {
-		const customFavicon = ls.get(TAB_FAVICON_KEY, "").trim();
-		faviconLink.href = isFaviconImage(customFavicon)
-			? customFavicon
-			: document.contentType === "image/svg+xml" ? "./app/icon.png" : "./icon.png";
+		faviconLink.href = document.contentType === "image/svg+xml" ? "./app/icon.png" : "./icon.png";
 	}
 }
 
@@ -542,16 +538,8 @@ const SETTINGS_CSS = `
 .mws .d{width:22px;height:22px;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 2px 8px rgba(0,0,0,.4)}
 .mws .row{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 .mws .row button{justify-content:center;text-align:center}
-.mws .mws-tab-form{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
-.mws .mws-tab-form label{display:flex;flex-direction:column;gap:6px;color:#b8b8ce;font-size:11px;font-weight:700;grid-column:1/-1;min-width:0}
 .mws input{box-sizing:border-box;width:100%;height:37px;min-width:0;padding:0 10px;border:1px solid rgba(255,255,255,.15);border-radius:11px;background:rgba(4,5,13,.72);color:#fff;font:600 13px system-ui,sans-serif;outline:0}
 .mws input:focus{border-color:var(--mw-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--mw-accent) 25%,transparent)}
-.mws .mws-tab-form button{grid-column:1/-1;justify-content:center;background:color-mix(in srgb,var(--mw-accent) 24%,rgba(255,255,255,.08));border-color:color-mix(in srgb,var(--mw-accent) 55%,transparent);padding:10px}
-.mws .mws-tab-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.mws .mws-tab-actions button{justify-content:center;text-align:center}
-.mws .mws-tab-actions button[data-tab-save]{background:color-mix(in srgb,var(--mw-accent) 24%,rgba(255,255,255,.08));border-color:color-mix(in srgb,var(--mw-accent) 55%,transparent)}
-.mws .mws-saved{min-height:14px;margin-top:8px;color:#8ee6a3;font-size:10.5px;line-height:1.4}
-.mws .mws-hint{margin-top:8px;color:#a8a8c0;font-size:10.5px;line-height:1.5}
 .mws .foot{margin-top:15px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1);font-size:10.5px;line-height:1.55;color:#a9aac0}
 .mws .saved{min-height:14px;margin-top:7px;color:#8ee6a3;font-size:10.5px}
 @media(max-width:720px){.mws{top:82px;right:8px;width:calc(100vw - 16px);max-height:calc(100dvh - 94px);padding:15px;border-radius:21px}}
@@ -604,44 +592,9 @@ function toggleSettings(ev?: Event) {
 		Object.keys(ENGINES)
 			.map((key) => `<button type="button" data-engine="${key}">${ENGINES[key].n}</button>`)
 			.join("") +
-		`</div></section>
-		<section>
-			<h3>Browser tab</h3>
-			<div class="mws-tab-form">
-				<label>Tab name<input id="mws-tab-label" type="text" maxlength="48" autocomplete="off" placeholder="Minason Web" /></label>
-				<label>Favicon URL<input id="mws-tab-favicon" type="text" maxlength="512" autocomplete="off" placeholder="https://example.com/favicon.ico" /></label>
-			</div>
-			<div class="mws-tab-actions"><button type="button" data-tab-save>Save settings</button><button type="button" data-tab-reset>Reset</button></div>
-			<div class="mws-saved" role="status" aria-live="polite"></div>
-			<div class="mws-hint">Set a custom browser tab name and favicon. Leave a field empty to use its default.</div>
-		</section>`;
+		`</div></section>`;
 
-	const labelInput = el.querySelector<HTMLInputElement>("#mws-tab-label")!;
-	const faviconInput = el.querySelector<HTMLInputElement>("#mws-tab-favicon")!;
-	const saved = el.querySelector<HTMLElement>(".mws-saved")!;
-	labelInput.value = ls.get(TAB_LABEL_KEY, "");
-	faviconInput.value = ls.get(TAB_FAVICON_KEY, "");
 	el.querySelector(".mws-close")!.addEventListener("click", closeSettings);
-	el.querySelector<HTMLButtonElement>("[data-tab-save]")!.addEventListener("click", () => {
-		const label = labelInput.value.trim().slice(0, 48);
-		const favicon = faviconInput.value.trim();
-		if (favicon && !isFaviconImage(favicon)) {
-			saved.textContent = "Use an http(s) URL or a data:image URL for the favicon.";
-			return;
-		}
-		ls.set(TAB_LABEL_KEY, label);
-		ls.set(TAB_FAVICON_KEY, favicon);
-		applyTabIdentity();
-		saved.textContent = "Browser tab settings saved.";
-	});
-	el.querySelector<HTMLButtonElement>("[data-tab-reset]")!.addEventListener("click", () => {
-		labelInput.value = "";
-		faviconInput.value = "";
-		ls.set(TAB_LABEL_KEY, "");
-		ls.set(TAB_FAVICON_KEY, "");
-		applyTabIdentity();
-		saved.textContent = "Default tab name and favicon restored.";
-	});
 	const mark = () => {
 		el.querySelectorAll<HTMLButtonElement>("[data-theme]").forEach((button) => {
 			button.classList.toggle("on", button.dataset.theme === T?.current);
