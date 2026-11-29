@@ -1,4 +1,4 @@
-import { MINASON_WISP_API, MINASON_WISP_URL, WISP_URLS } from "./store";
+import { demoSettingsStore, MINASON_WISP_API, MINASON_WISP_URL, WISP_URLS } from "./store";
 
 export type WispConnectionState =
 	| "idle"
@@ -93,15 +93,18 @@ export function getWispStatuses(): WispStatusRecord[] {
 	return getAllWispUrls().map((url) => getWispStatus(url));
 }
 
-export function getActiveWispUrl(fallback = WISP_URLS[0]): string {
+export function getActiveWispUrl(fallback = demoSettingsStore.wispUrl || WISP_URLS[0]): string {
 	try {
-		return localStorage.getItem(ACTIVE_KEY) || fallback;
+		return localStorage.getItem(ACTIVE_KEY) || demoSettingsStore.wispUrl || fallback;
 	} catch {
-		return fallback;
+		return demoSettingsStore.wispUrl || fallback;
 	}
 }
 
 export function setActiveWispUrl(url: string) {
+	// Keep the live store in sync as well as localStorage. This also makes
+	// switching work in SVG/embedded contexts where storage can be blocked.
+	demoSettingsStore.wispUrl = url;
 	try {
 		localStorage.setItem(ACTIVE_KEY, url);
 	} catch {}

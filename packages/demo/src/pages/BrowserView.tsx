@@ -146,7 +146,7 @@ let refreshWeatherNow: (() => void) | null = null;
 // and put its public, read-only app key here. This key is safe to expose in browser code.
 const SIMPLE_PRESENCE_APP_KEY = "gETrNnD1k1FdEX3A_YGAcFHyuVxPPBPS";
 let presenceSdkPromise: Promise<any> | null = null;
-let presenceClient: { getCount(): number; destroy(): void } | null = null;
+let presenceClient: { getCount(): number; destroy(): void | Promise<void> } | null = null;
 
 function loadPresenceSdk(): Promise<any> {
 	const getClient = (sdk: any) =>
@@ -158,17 +158,24 @@ function loadPresenceSdk(): Promise<any> {
 	if (existing) return Promise.resolve(existing);
 	if (presenceSdkPromise) return presenceSdkPromise;
 
-	const moduleUrl = "https://cdn.jsdelivr.net/npm/@simple-presence/core@0.3.3/+esm";
-	presenceSdkPromise = import(/* @vite-ignore */ moduleUrl)
-		.then((sdk: any) => {
-			const Client = getClient(sdk);
-			if (!Client) throw new Error("Simple Presence ESM module did not export its client");
-			return Client;
-		})
-		.catch((error) => {
-			presenceSdkPromise = null;
-			throw error;
-		});
+	// The classic SVG bundle cannot load an ESM entry point as a script.
+	// Use the package's documented browser-global build instead.
+	presenceSdkPromise = new Promise<any>((resolve, reject) => {
+		const script = document.createElement("script");
+		script.src = "https://unpkg.com/@simple-presence/core@0.3.3";
+		script.async = true;
+		script.crossOrigin = "anonymous";
+		script.onload = () => {
+			const Client = getClient((window as any).SimplePresence);
+			if (Client) resolve(Client);
+			else reject(new Error("Simple Presence classic script did not expose its API"));
+		};
+		script.onerror = () => reject(new Error("Failed to load the Simple Presence browser SDK"));
+		document.head.appendChild(script);
+	}).catch((error) => {
+		presenceSdkPromise = null;
+		throw error;
+	});
 	return presenceSdkPromise;
 }
 
@@ -201,8 +208,9 @@ async function startPresence() {
 }
 
 window.addEventListener("pagehide", () => {
-	presenceClient?.destroy();
+	const client = presenceClient;
 	presenceClient = null;
+	if (client) void Promise.resolve(client.destroy()).catch(() => {});
 }, { once: true });
 
 function startServices() {
@@ -738,17 +746,6 @@ async function switchNextWisp(event?: Event) {
 	}
 }
 
-function handleToolbarActionClick(event: MouseEvent) {
-	const target = event.target as Element | null;
-	if (!target || typeof target.closest !== "function") return;
-	if (target.closest("#mw-settings-button, button[aria-label='Settings']")) {
-		event.preventDefault();
-		event.stopPropagation();
-		toggleSettings(event);
-	}
-}
-document.addEventListener("click", handleToolbarActionClick, true);
-
 let lastWispRefresh = 0;
 function refreshActiveWispStatus() {
 	updateWispDot();
@@ -908,31 +905,41 @@ Omnibox.style = css`
 		gap: 0;
 	}
 	.url-dot {
-		position: static;
+		position: relative;
 		flex: none;
-		width: 9px;
-		height: 9px;
-		min-width: 9px;
-		margin: 0 10px 0 15px;
+		display: inline-grid;
+		place-items: center;
+		width: 24px;
+		height: 24px;
+		min-width: 24px;
+		margin: 0 3px 0 8px;
 		padding: 0;
 		border: 0;
 		border-radius: 50%;
+		background: transparent;
+		box-shadow: none;
+		cursor: pointer;
+	}
+	.url-dot::before {
+		content: "";
+		width: 9px;
+		height: 9px;
+		border-radius: 50%;
 		background: #ff453a;
 		box-shadow: 0 0 0 3px rgba(255,69,58,.11), 0 0 12px rgba(255,69,58,.7);
-		cursor: pointer;
 		transition: background .25s, box-shadow .35s, transform .25s;
 	}
-	.url-dot:hover { transform: scale(1.18); }
-	.url-dot.connected {
+	.url-dot:hover::before { transform: scale(1.18); }
+	.url-dot.connected::before {
 		background: #30d158;
 		box-shadow: 0 0 0 3px rgba(48,209,88,.11), 0 0 13px rgba(48,209,88,.8);
 	}
-	.url-dot.connecting {
+	.url-dot.connecting::before {
 		background: #ffd60a;
 		box-shadow: 0 0 0 3px rgba(255,214,10,.12), 0 0 13px rgba(255,214,10,.8);
 		animation: mw-dot-pulse 1s ease-in-out infinite;
 	}
-	.url-dot.failed {
+	.url-dot.failed::before {
 		background: #ff453a;
 		box-shadow: 0 0 0 3px rgba(255,69,58,.11), 0 0 12px rgba(255,69,58,.7);
 	}
