@@ -85,10 +85,6 @@ function isFaviconImage(value: string): boolean {
 	return /^https?:\/\//i.test(value) || /^data:image\//i.test(value);
 }
 
-function isFaviconImage(value: string): boolean {
-	return /^https?:\/\//i.test(value) || /^data:image\//i.test(value);
-}
-
 const DEFAULT_TAB_TITLE = "Minason Web";
 const TAB_LABEL_KEY = "mw-tab-label";
 
