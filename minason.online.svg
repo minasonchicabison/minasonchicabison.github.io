@@ -338,9 +338,9 @@
                 <script><![CDATA[
             window.__MW_ASSET_BASE__ = "./app/";
         ]]></script>
-        <script type="module" crossorigin="" src="./app/assets/index-ne8szKuq.js"></script>
-        <script src="./app/scramjet/scramjet.js?v=863f572189fa"></script>
-        <script src="./app/controller/controller.api.js?v=863f572189fa"></script>
+        <script src="./app/scramjet/scramjet.js?v=407f12290cc7"></script>
+        <script src="./app/controller/controller.api.js?v=407f12290cc7"></script>
+        <script src="./app/app/classic/minason-classic.js"></script>
       </body>
     </html>
   </foreignObject>
