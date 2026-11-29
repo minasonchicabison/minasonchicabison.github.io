@@ -6,8 +6,8 @@
         <style><![CDATA[html,body{margin:0;width:100%;height:100%;overflow:hidden}foreignObject{overflow:visible}]]></style>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <link id="mw-app-favicon" rel="icon" href="https://www.google.com/favicon.ico" />
-        <title>Google</title>
+        <link id="mw-app-favicon" rel="icon" href="./app/icon.png" />
+        <title>Minason Web</title>
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/manrope@5/index.css" />
         <style><![CDATA[
 			@property --mw-accent { syntax: "<color>"; inherits: true; initial-value: #8f7cff; }
