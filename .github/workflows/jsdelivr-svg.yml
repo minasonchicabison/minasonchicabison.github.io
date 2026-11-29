@@ -75,7 +75,7 @@ jobs:
               path = Path(name)
               ET.parse(path)
               source = path.read_text(encoding="utf-8")
-              assert "__MW_" not in source, f"Unexpanded placeholder in {name}"
+              assert "<!--__MW_" not in source, f"Unexpanded placeholder in {name}"
               assert "window.__MW_ASSET_BASE__" in source, f"Missing asset base in {name}"
               assert not ('<iframe src="https://minason.online/' in source), f"Live-site iframe in {name}"
               print(f"XML OK: {name}")
