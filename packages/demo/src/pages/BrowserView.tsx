@@ -905,41 +905,31 @@ Omnibox.style = css`
 		gap: 0;
 	}
 	.url-dot {
-		position: relative;
+		position: static;
 		flex: none;
-		display: inline-grid;
-		place-items: center;
-		width: 24px;
-		height: 24px;
-		min-width: 24px;
-		margin: 0 3px 0 8px;
+		width: 9px;
+		height: 9px;
+		min-width: 9px;
+		margin: 0 10px 0 15px;
 		padding: 0;
 		border: 0;
 		border-radius: 50%;
-		background: transparent;
-		box-shadow: none;
-		cursor: pointer;
-	}
-	.url-dot::before {
-		content: "";
-		width: 9px;
-		height: 9px;
-		border-radius: 50%;
 		background: #ff453a;
 		box-shadow: 0 0 0 3px rgba(255,69,58,.11), 0 0 12px rgba(255,69,58,.7);
+		cursor: pointer;
 		transition: background .25s, box-shadow .35s, transform .25s;
 	}
-	.url-dot:hover::before { transform: scale(1.18); }
-	.url-dot.connected::before {
+	.url-dot:hover { transform: scale(1.18); }
+	.url-dot.connected {
 		background: #30d158;
 		box-shadow: 0 0 0 3px rgba(48,209,88,.11), 0 0 13px rgba(48,209,88,.8);
 	}
-	.url-dot.connecting::before {
+	.url-dot.connecting {
 		background: #ffd60a;
 		box-shadow: 0 0 0 3px rgba(255,214,10,.12), 0 0 13px rgba(255,214,10,.8);
 		animation: mw-dot-pulse 1s ease-in-out infinite;
 	}
-	.url-dot.failed::before {
+	.url-dot.failed {
 		background: #ff453a;
 		box-shadow: 0 0 0 3px rgba(255,69,58,.11), 0 0 12px rgba(255,69,58,.7);
 	}
