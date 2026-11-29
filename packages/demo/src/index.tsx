@@ -9,6 +9,7 @@ import { limitRequests } from "./request-limit";
 import {
 	connectWisp,
 	getActiveWispUrl,
+	getWispTransportUrl,
 	setActiveWispUrl,
 } from "./wisp-status";
 
@@ -190,7 +191,8 @@ async function init() {
 		const fallbackKind = primaryKind === "epoxy" ? "libcurl" : "epoxy";
 
 		const startController = async (kind: "epoxy" | "libcurl") => {
-			const transport = getTransport(wisp, kind);
+			const transportUrl = await getWispTransportUrl(wisp);
+			const transport = getTransport(transportUrl, kind);
 			updateBoot("Building your browsing session", "INITIALIZING TRANSPORT", 73);
 			await transport.init();
 			const instance = new Controller({
