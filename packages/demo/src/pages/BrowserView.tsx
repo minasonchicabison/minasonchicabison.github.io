@@ -6,12 +6,14 @@ import {
 import { cachePlugin, controller, getTransport } from "..";
 import homepage from "./homepage.html?raw";
 import type { Frame } from "@mercuryworkshop/scramjet-controller";
-import { demoSettingsStore, MINASON_WISP_URL } from "../store";
+import { demoSettingsStore } from "../store";
 import {
 	connectWisp,
 	getActiveWispUrl,
+	getAllWispUrls,
 	getWispStatus,
 	getWispTransportUrl,
+	setActiveWispUrl,
 } from "../wisp-status";
 
 /* ---------- tiny storage helper ---------- */
@@ -87,14 +89,17 @@ function isFaviconImage(value: string): boolean {
 
 const DEFAULT_TAB_TITLE = "Minason Web";
 const TAB_LABEL_KEY = "mw-tab-label";
+const TAB_FAVICON_KEY = "mw-tab-favicon";
 
 function applyTabIdentity() {
 	const label = ls.get(TAB_LABEL_KEY, "").trim().slice(0, 48);
-	document.title = label ? DEFAULT_TAB_TITLE + " — " + label : DEFAULT_TAB_TITLE;
+	document.title = label || DEFAULT_TAB_TITLE;
 	const faviconLink = document.getElementById("mw-app-favicon") as HTMLLinkElement | null;
 	if (faviconLink) {
-		faviconLink.href =
-			document.contentType === "image/svg+xml" ? "./app/icon.png" : "./icon.png";
+		const customFavicon = ls.get(TAB_FAVICON_KEY, "").trim();
+		faviconLink.href = isFaviconImage(customFavicon)
+			? customFavicon
+			: document.contentType === "image/svg+xml" ? "./app/icon.png" : "./icon.png";
 	}
 }
 
@@ -144,27 +149,26 @@ let presenceSdkPromise: Promise<any> | null = null;
 let presenceClient: { getCount(): number; destroy(): void } | null = null;
 
 function loadPresenceSdk(): Promise<any> {
-	const existing = (window as any).SimplePresence;
-	if (existing?.SimplePresence) return Promise.resolve(existing);
+	const getClient = (sdk: any) =>
+		typeof sdk?.SimplePresence === "function" ? sdk.SimplePresence :
+		typeof sdk === "function" ? sdk :
+		typeof sdk?.default?.SimplePresence === "function" ? sdk.default.SimplePresence :
+		typeof sdk?.default === "function" ? sdk.default : null;
+	const existing = getClient((window as any).SimplePresence);
+	if (existing) return Promise.resolve(existing);
 	if (presenceSdkPromise) return presenceSdkPromise;
 
-	presenceSdkPromise = new Promise((resolve, reject) => {
-		const script = document.createElement("script");
-		script.src = "https://unpkg.com/@simple-presence/core@0.3.3";
-		script.async = true;
-		script.crossOrigin = "anonymous";
-		script.onload = () => {
-			const sdk = (window as any).SimplePresence;
-			if (sdk?.SimplePresence) resolve(sdk);
-			else reject(new Error("Simple Presence classic script did not expose its API"));
-		};
-		script.onerror = () => reject(new Error("Simple Presence script could not be loaded"));
-		document.head.appendChild(script);
-	}).catch((error) => {
-		presenceSdkPromise = null;
-		throw error;
-	});
-
+	const moduleUrl = "https://cdn.jsdelivr.net/npm/@simple-presence/core@0.3.3/+esm";
+	presenceSdkPromise = import(/* @vite-ignore */ moduleUrl)
+		.then((sdk: any) => {
+			const Client = getClient(sdk);
+			if (!Client) throw new Error("Simple Presence ESM module did not export its client");
+			return Client;
+		})
+		.catch((error) => {
+			presenceSdkPromise = null;
+			throw error;
+		});
 	return presenceSdkPromise;
 }
 
@@ -176,8 +180,7 @@ async function startPresence() {
 	}
 
 	try {
-		const sdk = await loadPresenceSdk();
-		const Client = sdk.SimplePresence;
+		const Client = await loadPresenceSdk();
 		presenceClient = new Client({
 			tag: "minason-web",
 			appKey: SIMPLE_PRESENCE_APP_KEY,
@@ -568,7 +571,6 @@ function onSettingsKeydown(event: KeyboardEvent) {
 function toggleSettings(ev?: Event) {
 	ev?.stopPropagation();
 	if (pop) return closeSettings();
-	closeWispPanel();
 	if (!document.getElementById("mws-css")) {
 		const style = document.createElement("style");
 		style.id = "mws-css";
@@ -593,7 +595,7 @@ function toggleSettings(ev?: Event) {
 		`<section><h3>Colorway</h3><div class="g">` +
 		Object.keys(T?.presets ?? {})
 			.map((id) =>
-				`<button type="button" data-theme="${id}"><span class="d" style="background:linear-gradient(135deg,${T.presets[id].g1},${T.presets[id].g2})"></span>${T.presets[id].n}</button>`
+				`<button type="button" data-theme="${id}"><span class="d" style="background:linear-gradient(135deg,${T.presets[id].g1},${T.presets[id].g2})"></span>${escapeHtml(T.presets[id].n)}</button>`
 			).join("") +
 		`</div></section><section><h3>Search engine</h3><div class="row">` +
 		Object.keys(ENGINES)
@@ -601,30 +603,41 @@ function toggleSettings(ev?: Event) {
 			.join("") +
 		`</div></section>
 		<section>
-			<h3>Tab label</h3>
+			<h3>Browser tab</h3>
 			<div class="mws-tab-form">
-				<label>Label<input id="mws-tab-label" type="text" maxlength="48" autocomplete="off" placeholder="e.g. Personal"></label>
+				<label>Tab name<input id="mws-tab-label" type="text" maxlength="48" autocomplete="off" placeholder="Minason Web" /></label>
+				<label>Favicon URL<input id="mws-tab-favicon" type="text" maxlength="512" autocomplete="off" placeholder="https://example.com/favicon.ico" /></label>
 			</div>
-			<div class="mws-tab-actions"><button type="button" data-tab-save>Save label</button><button type="button" data-tab-reset>Reset</button></div>
+			<div class="mws-tab-actions"><button type="button" data-tab-save>Save settings</button><button type="button" data-tab-reset>Reset</button></div>
 			<div class="mws-saved" role="status" aria-live="polite"></div>
-			<div class="mws-hint">The tab keeps the Minason Web name and icon; this adds a short descriptive label.</div>
+			<div class="mws-hint">Set a custom browser tab name and favicon. Leave a field empty to use its default.</div>
 		</section>`;
 
 	const labelInput = el.querySelector<HTMLInputElement>("#mws-tab-label")!;
+	const faviconInput = el.querySelector<HTMLInputElement>("#mws-tab-favicon")!;
 	const saved = el.querySelector<HTMLElement>(".mws-saved")!;
 	labelInput.value = ls.get(TAB_LABEL_KEY, "");
+	faviconInput.value = ls.get(TAB_FAVICON_KEY, "");
 	el.querySelector(".mws-close")!.addEventListener("click", closeSettings);
 	el.querySelector<HTMLButtonElement>("[data-tab-save]")!.addEventListener("click", () => {
 		const label = labelInput.value.trim().slice(0, 48);
+		const favicon = faviconInput.value.trim();
+		if (favicon && !isFaviconImage(favicon)) {
+			saved.textContent = "Use an http(s) URL or a data:image URL for the favicon.";
+			return;
+		}
 		ls.set(TAB_LABEL_KEY, label);
+		ls.set(TAB_FAVICON_KEY, favicon);
 		applyTabIdentity();
-		saved.textContent = label ? "Saved: Minason Web — " + label : "Tab label cleared.";
+		saved.textContent = "Browser tab settings saved.";
 	});
 	el.querySelector<HTMLButtonElement>("[data-tab-reset]")!.addEventListener("click", () => {
 		labelInput.value = "";
+		faviconInput.value = "";
 		ls.set(TAB_LABEL_KEY, "");
+		ls.set(TAB_FAVICON_KEY, "");
 		applyTabIdentity();
-		saved.textContent = "Minason Web title restored.";
+		saved.textContent = "Default tab name and favicon restored.";
 	});
 	const mark = () => {
 		el.querySelectorAll<HTMLButtonElement>("[data-theme]").forEach((button) => {
@@ -683,8 +696,8 @@ async function rebindTransportToActiveWisp() {
 	}
 }
 
-/* ---------- Wisp connection status ---------- */
-let wispStatusPanel: HTMLDivElement | null = null;
+/* ---------- Wisp server switching ---------- */
+let wispSwitchInProgress = false;
 
 function updateWispDot() {
 	const dot = document.getElementById("mw-wisp-dot");
@@ -692,65 +705,42 @@ function updateWispDot() {
 	const active = getActiveWispUrl(demoSettingsStore.wispUrl);
 	const status = getWispStatus(active);
 	dot.classList.toggle("connected", status.state === "connected");
-	dot.classList.toggle("connecting", status.state === "connecting");
+	dot.classList.toggle("connecting", status.state === "connecting" || wispSwitchInProgress);
 	dot.classList.toggle("failed", status.state === "failed" || status.state === "idle");
-	dot.setAttribute("aria-label", "Wisp connection: " + status.state + ". View connection status.");
-	dot.setAttribute("title", "Wisp: " + status.state);
+	dot.setAttribute("aria-label", "Click to switch Wisp servers. Connection is " + status.state + ".");
+	dot.setAttribute("title", "Click to switch Wisp · " + status.state);
 }
 
-function closeWispPanel() {
-	wispStatusPanel?.remove();
-	wispStatusPanel = null;
-}
-
-function toggleWispStatusPanel(event?: Event) {
+async function switchNextWisp(event?: Event) {
+	event?.preventDefault();
 	event?.stopPropagation();
-	if (wispStatusPanel) {
-		closeWispPanel();
-		return;
+	if (wispSwitchInProgress) return;
+	const urls = getAllWispUrls();
+	if (urls.length < 2) return;
+	const current = getActiveWispUrl(demoSettingsStore.wispUrl);
+	const currentIndex = urls.indexOf(current);
+	const candidates = urls
+		.map((_, index) => urls[(currentIndex + index + 1 + urls.length) % urls.length])
+		.filter((url) => url !== current);
+
+	wispSwitchInProgress = true;
+	updateWispDot();
+	try {
+		for (const candidate of candidates) {
+			if (!(await connectWisp(candidate, 6000))) continue;
+			setActiveWispUrl(candidate);
+			return;
+		}
+		console.warn("Minason Web: no alternate Wisp server accepted the connection.");
+	} finally {
+		wispSwitchInProgress = false;
+		updateWispDot();
 	}
-	const active = getActiveWispUrl(demoSettingsStore.wispUrl);
-	const status = getWispStatus(active);
-	const label =
-		status.state === "connected" ? "Connected" :
-		status.state === "connecting" ? "Connecting" :
-		status.state === "failed" ? status.error || "Connection failed" : "Not checked";
-	const backdrop = document.createElement("div");
-	backdrop.style.cssText = "position:fixed;inset:0;z-index:2147482998;background:rgba(0,0,0,.76);";
-	backdrop.addEventListener("click", closeWispPanel);
-	const panel = document.createElement("div");
-	panel.style.cssText = "position:fixed;top:82px;right:12px;z-index:2147483000;width:min(360px,calc(100vw - 24px));box-sizing:border-box;padding:18px;border:1px solid rgba(255,255,255,.2);border-radius:20px;background:#171827;color:#f5f5ff;font:600 12px system-ui,sans-serif;box-shadow:0 24px 72px rgba(0,0,0,.72);";
-	const header = document.createElement("div");
-	header.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:12px;";
-	const title = document.createElement("strong");
-	title.textContent = "Wisp connection status";
-	const close = document.createElement("button");
-	close.type = "button";
-	close.textContent = "×";
-	close.style.cssText = "border:1px solid rgba(255,255,255,.2);border-radius:50%;width:28px;height:28px;background:#292b40;color:white;font-size:18px;";
-	close.addEventListener("click", closeWispPanel);
-	header.append(title, close);
-	const state = document.createElement("p");
-	state.style.cssText = "margin:14px 0 5px;font-size:15px;font-weight:800;";
-	state.textContent = label;
-	const endpoint = document.createElement("p");
-	endpoint.style.cssText = "margin:0;color:#bec0d4;font-size:11px;overflow-wrap:anywhere;";
-	endpoint.textContent = active === MINASON_WISP_URL ? "Minason Wisp" : active;
-	panel.append(header, state, endpoint);
-	document.body.appendChild(backdrop);
-	document.body.appendChild(panel);
-	wispStatusPanel = panel;
 }
 
 function handleToolbarActionClick(event: MouseEvent) {
 	const target = event.target as Element | null;
 	if (!target || typeof target.closest !== "function") return;
-	if (target.closest("#mw-wisp-dot")) {
-		event.preventDefault();
-		event.stopPropagation();
-		toggleWispStatusPanel(event);
-		return;
-	}
 	if (target.closest("#mw-settings-button, button[aria-label='Settings']")) {
 		event.preventDefault();
 		event.stopPropagation();
@@ -815,9 +805,9 @@ export const Omnibox: Component = function (cx) {
 						id="mw-wisp-dot"
 						type="button"
 						class="url-dot failed"
-						aria-label="Wisp connection: not connected. Open Wisp connections."
-						title="Wisp: not connected · Manage connections"
-						on:click={(e: Event) => toggleWispPanel(e)}
+						aria-label="Click to switch Wisp servers"
+						title="Click to switch Wisp"
+						on:click={(e: Event) => switchNextWisp(e)}
 					></button>
 					<input
 						id="search"
