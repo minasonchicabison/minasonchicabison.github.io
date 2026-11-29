@@ -206,6 +206,12 @@ function loadPresenceSdk(): Promise<any> {
 }
 
 async function startPresence() {
+	// Chrome does not support module scripts in standalone SVG/XML documents.
+	// The live-presence counter is optional, so leave it disabled in SVG mode.
+	if (
+		document.contentType === "image/svg+xml" ||
+		document.documentElement.namespaceURI === "http://www.w3.org/2000/svg"
+	) return;
 	if (presenceClient) return;
 	if (!SIMPLE_PRESENCE_APP_KEY || SIMPLE_PRESENCE_APP_KEY === "YOUR_SIMPLE_PRESENCE_APP_KEY") {
 		console.info("Minason Web: add the Simple Presence app key to enable the live active-users count.");
