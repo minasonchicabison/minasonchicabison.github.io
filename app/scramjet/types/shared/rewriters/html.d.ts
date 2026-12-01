@@ -31,4 +31,3 @@ export declare class IncrementalHtmlRewriter {
 export declare function rewriteHtml(html: string, context: ScramjetContext, meta: URLMeta, htmlcontext: HtmlContext): string;
 export declare function unrewriteHtml(html: string, foreignContext?: ForeignContext): string;
 export declare function rewriteSrcset(srcset: string, context: ScramjetContext, meta: URLMeta): string;
-
