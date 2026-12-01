@@ -15,40 +15,36 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - uses: dtolnay/rust-toolchain@nightly
-        with:
-          targets: wasm32-unknown-unknown
-          components: rust-src
-      - run: sudo apt-get update && sudo apt-get install -y binaryen
-      - name: Restore cached Rust tools
-        id: rust-tools
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/bin/wasm-snip
-            ~/.cargo/bin/wasm-bindgen
-            ~/.cargo/bin/wasm-bindgen-test-runner
-            ~/.cargo/bin/wasm2es6js
-          key: rust-tools-${{ runner.os }}-bindgen-0.2.105-snip-r58playz-v1
-      - name: Install Rust tools (only when not cached)
-        if: steps.rust-tools.outputs.cache-hit != 'true'
+      - name: Prepare the ZIP bundle for GitHub Pages
         run: |
-          cargo install --git https://github.com/r58playz/wasm-snip
-          cargo install wasm-bindgen-cli --version 0.2.105 --locked
-      - run: pnpm install --frozen-lockfile
-      - run: RELEASE=1 pnpm rewriter:build
-        working-directory: packages/core
-      - run: pnpm -r --if-present build
+          set -euo pipefail
+          mkdir -p _site
+          cp minason.online.svg sw.js _site/
+          cp -R app _site/app
+          printf '%s\n' 'minason.online' > _site/CNAME
+          cat > _site/index.html <<'HTML'
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <meta name="viewport" content="width=device-width, initial-scale=1">
+              <meta http-equiv="refresh" content="0;url=./minason.online.svg">
+              <title>minason.online</title>
+            </head>
+            <body>
+              <p>Opening Minason Web…</p>
+              <a href="./minason.online.svg">Continue to Minason Web</a>
+            </body>
+          </html>
+          HTML
+          touch _site/.nojekyll
+          test -s _site/minason.online.svg
+          test -s _site/sw.js
+          test -s _site/app/classic/minason-classic.js
+          test -s _site/app/controller/controller.sw.js
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: packages/demo/dist
+          path: _site
   deploy:
     needs: build
     runs-on: ubuntu-latest
