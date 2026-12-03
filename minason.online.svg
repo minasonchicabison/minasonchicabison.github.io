@@ -352,7 +352,7 @@
         <script src="https://unpkg.com/@simple-presence/core@0.3.3"></script>
         <script src="./app/scramjet/scramjet.js?v=20c35aa86083"></script>
         <script src="./app/controller/controller.api.js?v=20c35aa86083"></script>
-        <script src="./app/classic/minason-classic.js?v=xmas2"></script>
+        <script src="./app/classic/minason-classic.js?v=xmas3"></script>
       </body>
     </html>
   </foreignObject>

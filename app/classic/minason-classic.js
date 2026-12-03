@@ -156,6 +156,8 @@ form{width:min(580px,92vw)}
 .mw-logo{--logo-o:color-mix(in srgb,var(--mw-g1) 55%,var(--mw-g2));--logo-a:color-mix(in srgb,var(--mw-accent) 42%,#fff);--logo-b:color-mix(in srgb,var(--mw-accent) 88%,#fff);overflow:visible}.mw-logo .mw-o{fill:var(--logo-o);stroke:var(--logo-o)}.mw-logo .mw-s0{stop-color:var(--logo-a)}.mw-logo .mw-s1{stop-color:var(--logo-b)}.mw-logo .mw-hat{display:none}.brand .mw-logo{display:inline-block;width:1.72em;height:1.007em;vertical-align:-.17em;margin-right:-.06em;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--mw-g1) 55%,transparent))}/* wordmark weight and slant matched to the M */
 .brand>b[aria-hidden],.brand>span[aria-hidden]{display:inline-block;font-weight:800!important;letter-spacing:-.045em;transform:skewX(-18deg);transform-origin:50% 80%}.brand>b[aria-hidden]{margin-right:.24em}
 .mw-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}html[data-theme=christmas] .mw-logo{--logo-o:#178a4c;--logo-a:#fff;--logo-b:#d9ecff}html[data-theme=christmas] .mw-logo .mw-hat{display:inline}#xtree,#xsnow{display:none;position:fixed;pointer-events:none}#xtree{right:1vw;bottom:0;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated}#xsnow{inset:0;width:100%;height:100%;z-index:15}html[data-theme=christmas] #xtree,html[data-theme=christmas] #xsnow{display:block}@media(max-width:760px){#xtree{opacity:.6;right:2px}}
+@media (min-width:561px) and (max-height:700px){main{padding:64px 20px 18px}.brand{font-size:clamp(40px,min(8.5vw,15vh),100px)}.tag{margin:8px 0 16px}.bm{margin-top:16px}}
+@media (min-width:561px) and (max-height:460px){main{padding:62px 20px 8px}.brand{font-size:min(5.5vw,15vh)}.ver{padding:4px 9px;font-size:14px;right:-50px}.tag{margin:4px 0 8px;font-size:13px}.search{height:42px}.bm{margin-top:8px}.bm h2{margin-bottom:6px}.chips{gap:6px}.chip{height:30px}}
 </style>
 </head>
 <body>
@@ -611,7 +613,7 @@ function px(x,y,w,h,c){tc.fillStyle=c;tc.fillRect(x,y,w,h)}
 function drawTree(f){
   tc.clearRect(0,0,80,112);
   /* trunk */
-  px(34,92,12,14,"#5a3418");px(36,92,4,14,"#7a4a22");px(44,92,2,14,"#3d220f");
+  px(34,92,12,20,"#5a3418");px(36,92,4,20,"#7a4a22");px(44,92,2,20,"#3d220f");
   /* four tiers, drawn bottom first so upper branches overlap */
   var tiers=[[62,96,38],[45,76,32],[29,57,25],[14,38,17]];
   for(var t=0;t<tiers.length;t++){
@@ -639,8 +641,7 @@ function drawTree(f){
   var star=f%2?"#fff2a0":"#ffd23f";
   px(39,3,2,4,star);px(37,7,6,2,star);px(32,9,16,3,star);px(35,12,10,2,star);px(36,14,3,3,star);px(41,14,3,3,star);px(38,9,2,2,"#fff");
   /* presents */
-  gift(8,98,18,12,"#d62839","#ffd45a");gift(54,100,15,10,"#2f6fe0","#eef7ff");gift(68,103,11,7,"#8b3fd1","#ffd45a");
-  px(0,110,80,2,"#eef7ff");
+  gift(8,100,18,12,"#d62839","#ffd45a");gift(54,102,15,10,"#2f6fe0","#eef7ff");gift(68,105,11,7,"#8b3fd1","#ffd45a");
 }
 function gift(x,y,w,h,c,r){px(x,y,w,h,c);px(x,y,w,2,r);px(x+Math.floor(w/2)-1,y,3,h,r);px(x+w-2,y+2,2,h-2,"#00000055");px(x+Math.floor(w/2)-4,y-2,3,2,r);px(x+Math.floor(w/2)+2,y-2,3,2,r)}
 function newFlake(any){return{x:Math.random()*SW,y:any?Math.random()*SH:-6,v:28+Math.random()*44,s:Math.random()<.16?6:Math.random()<.6?3:2,p:Math.random()*6.28}}
