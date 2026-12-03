@@ -230,10 +230,12 @@
 			#mw-boot-screen { background: #080812 !important; opacity: 1; pointer-events: all !important; backface-visibility: hidden; }
 			#mw-boot-screen.is-error { opacity: 1 !important; visibility: visible !important; }
 			@media (prefers-reduced-motion: reduce) { body.mw-visible > :first-child { animation: none; } }
+            .mw-logo{--logo-o:color-mix(in srgb,var(--mw-g1) 55%,var(--mw-g2));--logo-a:color-mix(in srgb,var(--mw-accent) 42%,#fff);--logo-b:color-mix(in srgb,var(--mw-accent) 88%,#fff);overflow:visible}.mw-logo .mw-o{fill:var(--logo-o);stroke:var(--logo-o)}.mw-logo .mw-s0{stop-color:var(--logo-a)}.mw-logo .mw-s1{stop-color:var(--logo-b)}.mw-logo .mw-hat{display:none}.mw-boot-core .mw-logo{width:54px;height:32px}html[data-mw-theme="christmas"] .mw-logo{--logo-o:#178a4c;--logo-a:#fff;--logo-b:#d9ecff}html[data-mw-theme="christmas"] .mw-logo .mw-hat{display:inline}
         ]]></style>
         <script><![CDATA[
 			(function () {
 				var P = {
+					christmas: { n: "Christmas", a: "#ff6b6b", g1: "#d62839", g2: "#178a4c", bg: "#06120d" },
 					golden: { n: "Golden Hour", a: "#8f7cff", g1: "#8f7cff", g2: "#4f46e5", bg: "#0a0a12" },
 					ocean: { n: "Ocean", a: "#38bdf8", g1: "#22d3ee", g2: "#2563eb", bg: "#050b14" },
 					aurora: { n: "Aurora", a: "#34d399", g1: "#2dd4bf", g2: "#7c3aed", bg: "#04100d" },
@@ -251,9 +253,17 @@
 					icefire: { n: "Ice & Fire", a: "#67e8f9", g1: "#0ea5e9", g2: "#f97316", bg: "#080d17" },
 					ultraviolet: { n: "Ultraviolet", a: "#d8b4fe", g1: "#9333ea", g2: "#db2777", bg: "#10051a" }
 				};
-				var cur = "golden";
-				try { cur = localStorage.getItem("mw-theme") || cur; } catch (e) {}
-				if (!P[cur]) cur = "golden";
+				var cur = "christmas";
+				try {
+					var saved = localStorage.getItem("mw-theme");
+					/* one time: move visitors still on the old default to Christmas */
+					if (!localStorage.getItem("mw-xmas-default")) {
+						localStorage.setItem("mw-xmas-default", "1");
+						if (saved === "golden") saved = null;
+					}
+					cur = saved || cur;
+				} catch (e) {}
+				if (!P[cur]) cur = "christmas";
 				function vars() {
 					var p = P[cur];
 					return { "--mw-accent": p.a, "--mw-g1": p.g1, "--mw-g2": p.g2, "--mw-bg": p.bg };
@@ -263,6 +273,7 @@
 					cur = id;
 					var v = vars(), r = document.documentElement.style;
 					for (var k in v) r.setProperty(k, v[k]);
+					document.documentElement.setAttribute("data-mw-theme", id);
 					try { localStorage.setItem("mw-theme", id); } catch (e) {}
 					window.dispatchEvent(new CustomEvent("mw-theme", { detail: id }));
 					document.querySelectorAll(".mw-sw").forEach(function (b) {
@@ -281,7 +292,7 @@
           <div class="mw-boot-content">
             <div class="mw-boot-emblem" aria-hidden="true">
               <div class="mw-boot-spinner"></div>
-              <div class="mw-boot-core"><span>m</span></div>
+              <div class="mw-boot-core"><svg xmlns="http://www.w3.org/2000/svg" class="mw-logo" viewBox="55 60 1460 855" aria-hidden="true" focusable="false"><defs><linearGradient id="mw-boot-grad" x1="0.75" y1="0" x2="0.25" y2="1"><stop offset="0" class="mw-s0"/><stop offset="1" class="mw-s1"/></linearGradient></defs><path class="mw-o" fill-rule="evenodd" stroke-width="38" stroke-linejoin="round" d="M308 882L233 881L193 876L155 865L132 855L112 840L98 823L92 809L88 797L86 783L86 769L89 751L99 724L114 699L140 668L175 635L186 628L196 619L206 613L242 587L255 581L271 571L276 569L280 565L294 556L303 552L310 546L330 537L333 534L344 514L354 490L359 483L368 461L386 425L408 382L432 329L442 314L446 311L465 307L484 308L573 307L581 307L589 307L630 306L766 307L773 307L810 308L831 311L846 316L869 329L888 348L896 350L902 348L913 339L932 327L964 314L992 308L1044 306L1058 306L1066 306L1148 306L1183 309L1202 315L1228 328L1236 337L1245 346L1253 372L1255 385L1254 392L1252 413L1247 433L1239 449L1222 491L1222 496L1227 497L1239 492L1272 467L1310 433L1326 417L1348 391L1373 355L1388 321L1390 306L1390 290L1387 276L1380 264L1366 249L1337 232L1318 227L1261 218L1227 216L1158 220L1135 223L1120 224L1089 228L1010 244L973 256L952 261L951 260L984 246L991 244L1003 238L1014 235L1054 221L1091 210L1139 198L1207 189L1275 183L1302 182L1331 185L1392 196L1436 216L1445 224L1454 231L1461 242L1469 251L1475 267L1478 292L1475 318L1469 340L1453 372L1448 377L1440 389L1411 424L1394 441L1387 449L1326 501L1279 536L1229 570L1205 585L1176 601L1163 610L1141 623L1131 631L1116 637L1095 648L1065 666L1062 669L1049 672L1019 685L1008 688L987 700L972 705L919 727L834 759L739 792L649 818L629 825L613 828L564 841L522 850L501 855L445 866L389 875ZM368 825L400 822L506 806L539 798L573 792L610 781L621 779L650 771L748 740L841 707L853 701L876 693L892 684L910 678L928 669L958 656L965 651L985 643L989 638L985 627L986 620L991 606L999 590L1006 570L1037 501L1045 478L1051 468L1057 450L1059 436L1056 426L1050 421L1033 416L973 415L934 424L924 429L903 447L897 457L892 469L885 480L877 502L862 538L852 557L845 577L835 598L830 614L819 635L816 645L803 677L795 693L790 699L782 707L776 711L754 717L730 727L700 734L676 742L635 752L605 761L585 763L576 761L574 757L574 750L577 735L589 710L592 700L638 594L659 541L665 531L685 483L691 464L698 446L697 432L694 425L685 420L667 416L626 416L616 416L583 418L575 421L568 426L565 431L557 453L547 471L543 485L531 507L528 516L516 542L509 561L502 575L494 598L486 613L479 632L467 655L430 744L423 757L413 772L406 776L388 778L253 778L234 774L229 769L229 763L234 747L314 580L326 546L323 545L308 552L294 563L263 584L241 602L235 608L217 624L196 648L191 653L162 695L152 722L151 744L155 760L162 777L170 783L179 793L203 806L229 814L282 824L297 825ZM1090 778L953 778L931 774L927 770L927 762L929 752L933 743L940 735L947 729L998 703L1030 690L1041 683L1064 673L1074 666L1097 658L1106 651L1117 647L1130 638L1138 634L1160 626L1170 626L1171 634L1166 656L1153 686L1145 708L1139 719L1136 729L1122 760L1115 771L1111 774Z"/><path fill="url(#mw-boot-grad)" fill-rule="evenodd" d="M300 875L257 875L219 872L184 866L150 855L133 846L123 839L108 824L97 805L93 790L92 772L97 746L108 721L127 693L145 672L179 640L220 608L252 586L254 585L255 586L213 621L182 653L162 680L150 703L146 714L143 728L142 742L143 751L146 764L152 775L158 783L169 794L187 806L199 812L218 819L255 827L281 830L316 832L361 831L408 827L466 819L547 803L629 783L685 767L774 738L833 716L901 688L980 652L1044 620L1099 590L1156 556L1211 520L1265 480L1306 445L1334 417L1361 385L1380 356L1390 335L1397 309L1397 288L1395 277L1389 264L1377 249L1363 238L1348 230L1320 220L1300 216L1271 212L1237 210L1212 210L1175 212L1107 220L1064 228L1017 239L1014 239L1015 238L1041 229L1101 213L1149 203L1179 198L1218 193L1258 190L1310 190L1335 192L1361 196L1387 202L1407 209L1422 216L1440 228L1452 239L1462 252L1467 263L1472 283L1472 301L1468 322L1461 342L1449 364L1431 390L1410 415L1392 434L1354 469L1288 521L1258 542L1195 583L1112 631L1032 671L932 714L812 760L706 795L600 825L543 839L486 851L391 867L335 873ZM408 770L236 770L233 770L232 768L383 448L439 329L446 316L448 314L474 313L539 313L548 313L576 313L625 313L634 314L646 313L655 313L663 313L687 313L693 313L783 313L806 314L825 317L837 320L852 326L862 332L872 340L881 351L889 369L909 350L932 334L958 322L980 316L1008 312L1040 311L1045 311L1151 312L1176 315L1193 319L1206 324L1219 331L1228 338L1235 345L1243 357L1246 364L1249 380L1249 394L1247 406L1239 431L1208 500L1155 537L1103 569L1038 606L991 629L990 628L991 624L1065 451L1068 439L1068 428L1067 424L1063 418L1056 413L1044 409L1034 408L976 408L965 409L941 414L921 423L911 430L898 443L891 453L883 469L784 700L747 713L695 729L631 747L578 760L576 758L580 748L705 451L707 442L707 431L705 424L701 419L694 414L681 410L672 409L568 409L563 417L548 452L416 755L410 768ZM1111 770L932 770L929 769L945 736L1057 685L1168 629L1169 631L1164 643L1113 767Z"/><g class="mw-hat"><path fill="#d62839" stroke="#fff" stroke-width="10" stroke-linejoin="round" d="M452 300C470 190 540 92 640 92C560 112 330 150 320 300C350 215 385 205 400 215C385 245 380 275 385 305Z M452 300C480 170 560 80 650 92C700 105 716 200 724 292Z"/><path fill="#d62839" d="M440 296C470 170 545 86 650 94C702 108 716 200 722 292Z"/><rect x="420" y="268" width="330" height="66" rx="33" fill="#fff"/><circle cx="338" cy="300" r="46" fill="#fff"/></g></svg></div>
             </div>
             <div class="mw-boot-wordmark">MINASON <span>WEB</span></div>
             <div class="mw-boot-caption" id="mw-boot-caption">Preparing your workspace</div>
@@ -341,7 +352,7 @@
         <script src="https://unpkg.com/@simple-presence/core@0.3.3"></script>
         <script src="./app/scramjet/scramjet.js?v=20c35aa86083"></script>
         <script src="./app/controller/controller.api.js?v=20c35aa86083"></script>
-        <script src="./app/classic/minason-classic.js"></script>
+        <script src="./app/classic/minason-classic.js?v=xmas1"></script>
       </body>
     </html>
   </foreignObject>
