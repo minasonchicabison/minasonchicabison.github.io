@@ -3,10 +3,17 @@ name: Publish jsDelivr SVG bundle
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - "app/**"
-      - "minason.online.svg"
-      - "sw.js"
+    paths:
+      - ".github/actions/setup-rewriter-toolchain/**"
+      - "packages/core/**"
+      - "packages/controller/**"
+      - "packages/utils/**"
+      - "packages/bootstrap/**"
+      - "packages/demo/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "rspack.config.ts"
   pull_request:
     branches: [main]
     paths:
