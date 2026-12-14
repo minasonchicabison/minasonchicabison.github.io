@@ -606,9 +606,11 @@ if(d.type==="mw-state"){
   chips(d.bm);renderGrid(performance.now());renderLiveData();
   if(S.bat&&S.bat.charging&&!wasCharging)showChargingAlert();
 }});
-/* Christmas theme: 16-bit tree + falling snow that piles up while you stay */
+/* Christmas theme: 16-bit tree + falling snow that piles up while you stay; when it tops out a 16-bit plow truck clears it */
 var tree=$("xtree"),tc=tree.getContext("2d"),snow=$("xsnow"),sc=snow.getContext("2d");
 var xOn=false,xRaf=0,xLast=0,xBlink=0,xFrame=0,SW=0,SH=0,flakes=[],pile=[];
+/* perf: the snow pile changes slowly, so it is drawn to its own small canvas and reused, not redrawn per frame */
+var pileCv=document.createElement("canvas"),pcx=pileCv.getContext("2d"),pileDirty=true,pileAt=0,PH=0,xSlow=0;
 var xStill=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 function px(x,y,w,h,c){tc.fillStyle=c;tc.fillRect(x,y,w,h)}
 function drawTree(f){
@@ -653,7 +655,7 @@ function sizeXmas(){
   tree.style.width=Math.round(tw)+"px";tree.style.height=Math.round(tw*112/80)+"px";
   var cols=Math.ceil(w/4),old=pile,next=[];
   for(var i=0;i<cols;i++)next.push(old.length?old[Math.floor(i*old.length/cols)]:0);
-  pile=next;SW=w;SH=h;snow.width=w;snow.height=h;
+  pile=next;SW=w;SH=h;snow.width=w;snow.height=h;pileDirty=true;plow=null;plowFx.length=0;
   var n=Math.min(190,Math.round(w/8));
   flakes=[];for(var k=0;k<n;k++)flakes.push(newFlake(true));
   paintSnow();
@@ -665,24 +667,42 @@ function land(col,amount,cap){
 function settle(){
   for(var i=1;i<pile.length;i++){var d=pile[i]-pile[i-1];if(d>3){pile[i]-=(d-3)/2;pile[i-1]+=(d-3)/2}else if(d<-3){pile[i]+=(-d-3)/2;pile[i-1]-=(-d-3)/2}}
 }
+function paintPile(){
+  PH=Math.ceil(Math.min(160,SH*.2))+6;
+  if(pileCv.width!==SW||pileCv.height!==PH){pileCv.width=SW;pileCv.height=PH}
+  pcx.clearRect(0,0,SW,PH);
+  pcx.globalAlpha=.94;
+  var c,h;
+  /* one path + one fill per colour instead of up to three fillRect/fillStyle switches per column */
+  pcx.fillStyle="#dcebfa";pcx.beginPath();
+  for(c=0;c<pile.length;c++){h=Math.min(PH,Math.floor(pile[c]/3)*3);if(h>=3)pcx.rect(c*4,PH-h,4,h)}
+  pcx.fill();
+  pcx.fillStyle="#fff";pcx.beginPath();
+  for(c=0;c<pile.length;c++){h=Math.min(PH,Math.floor(pile[c]/3)*3);if(h>=3)pcx.rect(c*4,PH-h,4,3)}
+  pcx.fill();
+  pcx.fillStyle="#b9d3ee";pcx.beginPath();
+  for(c=0;c<pile.length;c++){h=Math.min(PH,Math.floor(pile[c]/3)*3);if(h>12){var sh=Math.floor(h*.35);pcx.rect(c*4,PH-sh,4,sh)}}
+  pcx.fill();
+  pcx.globalAlpha=1;pileDirty=false;
+}
 function paintSnow(){
   sc.clearRect(0,0,SW,SH);
   sc.fillStyle="#fff";
   for(var i=0;i<flakes.length&&!xStill;i++){var f=flakes[i];sc.globalAlpha=f.s>3?.95:.7;sc.fillRect(Math.round(f.x),Math.round(f.y),f.s,f.s)}
-  sc.globalAlpha=.94;
-  for(var c=0;c<pile.length;c++){
-    var h=Math.floor(pile[c]/3)*3;
-    if(h<3)continue;
-    sc.fillStyle="#dcebfa";sc.fillRect(c*4,SH-h,4,h);
-    sc.fillStyle="#fff";sc.fillRect(c*4,SH-h,4,3);
-    if(h>12){sc.fillStyle="#b9d3ee";sc.fillRect(c*4,SH-Math.floor(h*.35),4,Math.floor(h*.35))}
-  }
   sc.globalAlpha=1;
+  if(pileDirty)paintPile();
+  if(plow&&!plow.gone){
+    /* everything left of the blade is already scraped down to a packed strip */
+    var sx=Math.max(0,Math.min(SW,Math.floor(plow.cutX)));
+    if(PH&&sx<SW)sc.drawImage(pileCv,sx,0,SW-sx,PH,sx,SH-PH,SW-sx,PH);
+    sc.fillStyle="#e3eefa";sc.fillRect(0,SH-3,sx,3);
+  }else if(PH)sc.drawImage(pileCv,0,SH-PH);
+  if(plow)plowPaint();
 }
 function snowStep(now){
   if(!xOn)return;
   xRaf=requestAnimationFrame(snowStep);
-  if(now-xLast<32)return;
+  if(now-xLast<(plow&&xSlow<20?15:32))return;
   var dt=Math.min(.06,(now-xLast)/1000);xLast=now;
   if(!SW){sizeXmas();return}
   /* about 25px of new snow per minute, up to a fifth of the screen */
@@ -692,11 +712,187 @@ function snowStep(now){
     f.p+=dt*1.6;f.y+=f.v*dt;f.x+=Math.sin(f.p)*14*dt;
     if(f.x<-6)f.x=SW;else if(f.x>SW+6)f.x=-4;
     var col=Math.max(0,Math.min(pile.length-1,Math.floor(f.x/4)));
-    if(f.y+f.s>=SH-pile[col]){land(col,amount*(.5+Math.random()),cap);flakes[i]=newFlake(false)}
+    if(f.y+f.s>=SH-pile[col]){if(!plow||plow.gone||f.x>plow.cutX)land(col,amount*(.5+Math.random()),cap);flakes[i]=newFlake(false)}
   }
-  settle();
+  /* the pile only creeps a few px a minute, so relax and repaint it ~2.5x a second, not every frame */
+  if(now-pileAt>400){
+    pileAt=now;pileDirty=true;
+    if(!plow){
+      settle();settle();settle();
+      /* full? send in the plow */
+      for(var tot=0,q=0;q<pile.length;q++)tot+=pile[q];
+      if(pile.length&&tot/pile.length>=cap*.92)plowStart(cap);
+      else if(pile.length&&tot/pile.length>=cap*.75)plowPrep(cap);
+    }
+  }
+  if(plow)plowStep(dt);
   if(now-xBlink>550){xBlink=now;drawTree(++xFrame)}
   paintSnow();
+  /* slow device: if frames keep costing too much, thin out the flakes instead of lagging */
+  var cost=performance.now()-now;
+  if(cost>10){xSlow++}else if(xSlow>0){xSlow--}
+  if(xSlow>40&&flakes.length>50){flakes.length=Math.max(50,Math.floor(flakes.length*.7));xSlow=0}
+}
+/* ---- 16-bit snowplow: sprites are drawn once at load, then only blitted ---- */
+var TW=80,TH=48,plow=null,plowK=0,plowBody=[],plowWheel=[],plowBeam=null,plowGlow=null,plowFx=[],plowHint=0;
+function plowSprite(w,h,draw){
+  var c=document.createElement("canvas");c.width=w;c.height=h;var g=c.getContext("2d");
+  function p(x,y,ww,hh,col){g.fillStyle=col;g.fillRect(x,y,ww,hh)}
+  draw(p,g);
+  /* auto 1px outline around every shape, like a hand-pixelled sprite */
+  var im=g.getImageData(0,0,w,h),d=im.data,o=new Uint8Array(w*h);
+  for(var i=0;i<w*h;i++)o[i]=d[i*4+3]>0?1:0;
+  for(var y=0;y<h;y++)for(var x=0;x<w;x++){
+    if(o[y*w+x])continue;
+    if((x>0&&o[y*w+x-1])||(x<w-1&&o[y*w+x+1])||(y>0&&o[(y-1)*w+x])||(y<h-1&&o[(y+1)*w+x])){var q=(y*w+x)*4;d[q]=24;d[q+1]=22;d[q+2]=38;d[q+3]=255}
+  }
+  g.putImageData(im,0,0);return c;
+}
+function plowScaled(src,k){var c=document.createElement("canvas");c.width=src.width*k;c.height=src.height*k;var g=c.getContext("2d");g.imageSmoothingEnabled=false;g.drawImage(src,0,0,c.width,c.height);return c}
+function truckBody(lit){return plowSprite(TW,TH,function(p){
+  var O="#f28c28",OL="#ffb35c",OD="#c0601a",OS="#8f4210",S="#eef6ff",SB="#bcd6f0",CH="#dfe7ef",CM="#9aa8b8",CD="#5c6878";
+  /* chassis + fenders */
+  p(5,33,56,4,"#2c2c3a");p(5,33,56,1,"#454559");
+  /* spreader hopper (back) */
+  p(4,17,28,16,O);p(4,17,28,2,OL);p(4,31,28,2,OD);
+  for(var r=8;r<30;r+=6){p(r,19,1,12,OD);p(r+1,19,1,12,OL)}
+  p(5,22,26,1,OS);p(4,27,2,3,"#e5383b");p(4,27,1,1,"#ffb0b0");
+  /* snow heaped on the hopper */
+  p(5,14,26,3,S);p(7,13,6,1,S);p(16,12,9,2,S);p(26,13,4,1,S);p(5,16,26,1,SB);p(18,12,3,1,"#fff");
+  /* exhaust stack */
+  p(33,5,2,17,CH);p(34,5,1,17,CM);p(32,4,4,2,CD);p(32,12,4,1,CD);
+  /* cab */
+  p(36,10,17,23,O);p(36,10,17,2,OL);p(36,10,1,23,OL);p(52,12,1,21,OD);p(36,31,17,2,OD);
+  /* window with the driver */
+  p(40,13,11,9,"#7fc8ff");p(40,13,11,2,"#c8ecff");p(49,15,2,7,"#5aa6e6");
+  p(42,19,8,3,"#2f6fe0");p(42,19,8,1,"#5b8ff0");          /* jacket */
+  p(44,14,4,5,"#f1c27d");p(44,17,1,2,"#c68b59");p(48,16,1,1,"#f1c27d"); /* face + nose */
+  p(46,15,1,1,"#1b1b2a");p(44,18,3,1,"#8a5a2b");           /* eye + beard */
+  p(43,12,5,3,"#e5383b");p(43,14,5,1,"#b8272a");p(44,11,2,1,"#fff"); /* beanie + pom */
+  p(49,17,1,4,"#2c2c3a");p(48,20,2,1,"#f1c27d");           /* wheel + glove */
+  p(39,13,1,19,OD);p(41,25,3,1,CD);p(41,24,3,1,CH);          /* door seam + handle */
+  p(38,23,1,6,OS);p(37,9,15,1,OD);
+  /* roof snow + beacon */
+  p(36,8,17,2,S);p(38,7,5,1,S);p(48,7,4,1,S);p(36,9,17,1,SB);
+  p(44,5,4,3,lit?"#ffb000":"#9a5c00");p(45,4,2,1,lit?"#fff0b0":"#c07a10");p(43,7,6,1,CD);
+  if(lit)p(45,5,1,1,"#fff");
+  /* hood */
+  p(53,19,10,14,O);p(53,19,10,2,OL);p(53,31,10,2,OD);p(55,23,6,1,OD);p(55,26,6,1,OD);
+  /* grille, headlight, bumper */
+  p(62,21,2,11,CM);for(var gy=22;gy<31;gy+=2)p(62,gy,2,1,CD);
+  p(61,21,3,3,"#fff6c8");p(62,22,1,1,"#fff");
+  p(56,32,10,3,CH);p(56,34,10,1,CM);
+  /* plow mount + hydraulic ram */
+  p(63,33,6,3,"#2c2c3a");p(62,27,7,2,CH);p(62,28,7,1,CM);p(64,26,2,4,CD);
+  /* moldboard: straight back, front face curling forward at the top */
+  for(var y=15;y<=44;y++){
+    var t=(y-15)/29,xb=66+Math.round(2*t),xf=72+Math.round(8*Math.pow(1-t,3))+Math.round(4*Math.pow(t,4));
+    p(xb,y,xf-xb+1,1,"#ffd23f");p(xf,y,1,1,"#fff08a");p(xb,y,1,1,"#b8860b");
+    if(t>.25&&t<.8)p(xf-2,y,2,1,"#e2a91f");
+    for(var sx=xb+1;sx<xf-1;sx++)if(y>17&&y<42&&((sx+y)>>2)%2===0)p(sx,y,1,1,"#23232f");
+  }
+  p(72,14,9,1,"#fff08a");p(78,15,3,1,"#ffd23f");
+  p(69,44,10,3,CM);p(69,46,10,1,CD);p(70,44,8,1,CH);         /* steel cutting edge */
+  p(76,6,1,7,CD);p(75,4,3,2,"#ff5a36");                     /* marker rod */
+})}
+function truckWheel(f){return plowSprite(16,16,function(p){
+  var r=7,cx=7.5,cy=7.5;
+  for(var y=0;y<16;y++)for(var x=0;x<16;x++){
+    var dx=x-cx,dy=y-cy,dd=dx*dx+dy*dy;
+    if(dd<=r*r+1)p(x,y,1,1,dd>30?"#2a2a36":"#3a3a4a");
+    if(dd<=10)p(x,y,1,1,dd<=3?"#dfe7ef":"#9aa8b8");
+  }
+  /* tread blocks + lug nuts turn with the frame */
+  for(var n=0;n<8;n++){var a=(n/8+f/32)*6.2832;p(Math.round(cx+Math.cos(a)*6.4-.5),Math.round(cy+Math.sin(a)*6.4-.5),1,1,"#5a5a70")}
+  for(var m=0;m<4;m++){var b=(m/4+f/16)*6.2832;p(Math.round(cx+Math.cos(b)*2.2-.5),Math.round(cy+Math.sin(b)*2.2-.5),1,1,"#5c6878")}
+})}
+function plowSetup(k){
+  if(plowK===k)return;plowK=k;
+  plowBody=[plowScaled(truckBody(false),k),plowScaled(truckBody(true),k)];
+  plowWheel=[];for(var f=0;f<4;f++)plowWheel.push(plowScaled(truckWheel(f),k));
+  /* headlight beam: a stepped, dithered cone */
+  var bw=34,bh=15,b=document.createElement("canvas");b.width=bw;b.height=bh;var g=b.getContext("2d");
+  for(var x=0;x<bw;x++){var half=1+x*.2,a=.5*(1-x/bw);for(var y=0;y<bh;y++){var dy=Math.abs(y-7);if(dy<=half&&((x+y)%2===0||dy<half*.5)){g.fillStyle="rgba(255,244,190,"+a.toFixed(3)+")";g.fillRect(x,y,1,1)}}}
+  plowBeam=plowScaled(b,k);
+  var gl=document.createElement("canvas");gl.width=gl.height=15;var h=gl.getContext("2d");
+  for(var y2=0;y2<15;y2++)for(var x2=0;x2<15;x2++){var d=Math.hypot(x2-7,y2-7);if(d<7.5){h.fillStyle="rgba(255,176,0,"+(d<3?.45:d<5?.25:.12)+")";h.fillRect(x2,y2,1,1)}}
+  plowGlow=plowScaled(gl,k);
+  /* touch every sprite once so the GPU upload happens now, not on the plow's first frame */
+  var warm=plowBody.concat(plowWheel,[plowBeam,plowGlow]);sc.globalAlpha=.01;
+  for(var wi=0;wi<warm.length;wi++)sc.drawImage(warm[wi],0,0,warm[wi].width,warm[wi].height,0,0,1,1);
+  sc.globalAlpha=1;
+}
+function plowSize(cap){return Math.max(2,Math.min(5,Math.round(cap/30),Math.max(3,Math.floor(SW*.6/TW))))}
+/* build the sprites while the browser is idle, before the snow tops out, so the plow never starts with a hitch */
+function plowPrep(cap){var k=plowSize(cap);if(plowK===k||plowHint===k)return;plowHint=k;(window.requestIdleCallback||setTimeout)(function(){plowHint=0;if(xOn)plowSetup(k)})}
+function plowStart(cap){
+  var k=plowSize(cap);
+  plowSetup(k);
+  var dist=SW+TW*k+60,dur=Math.max(4,Math.min(7,3.6+SW/900));
+  plow={k:k,x:-TW*k-20,v:dist/dur,age:0,dist:0,cut:0,cutX:0,mound:0,ahead:0,bob:0,bobT:0,lit:1,litT:0,puffT:0,gone:false};
+}
+function plowFxAdd(o){if(plowFx.length<90)plowFx.push(o);else{for(var i=0;i<plowFx.length;i++)if(plowFx[i].life<=0){plowFx[i]=o;return}}}
+function plowStep(dt){
+  var P=plow,k=P.k,cap=Math.min(160,SH*.2);
+  if(!P.gone){
+    var v=P.v*Math.min(1,.4+.6*P.age/.7);
+    P.age+=dt;P.x+=v*dt;P.dist+=v*dt;
+    P.cutX=P.x+79*k;
+    var end=Math.min(pile.length,Math.max(0,Math.floor(P.cutX/4)));
+    for(var c=P.cut;c<end;c++)if(pile[c]>3)pile[c]=3;
+    if(end>P.cut)P.cut=end;
+    P.ahead=end<pile.length?pile[end]:0;
+    var target=P.ahead>4?Math.min(P.ahead*1.06+2*k,36*k):0;
+    P.mound+=(target-P.mound)*Math.min(1,dt*(target>P.mound?9:3));
+    if((P.bobT+=dt)>.12){P.bobT=0;P.bob=P.bob?0:1}
+    if((P.litT+=dt)>.22){P.litT=0;P.lit=P.lit?0:1}
+    var top=SH-TH*k;
+    if((P.puffT+=dt)>.08){P.puffT=0;plowFxAdd({t:0,x:P.x+33.5*k,y:top+4*k,vx:-25-Math.random()*25,vy:-(30+Math.random()*25)*k/3,life:.9,max:.9,s:2*k})}
+    var n=P.mound/cap*95*dt;
+    while(n>0){if(Math.random()<n){var big=Math.random()<.25;plowFxAdd({t:1,x:P.cutX-k+Math.random()*2*k,y:SH-P.mound-Math.random()*2*k,vx:v*(.75+Math.random()*.6)+Math.random()*40,vy:-(110+Math.random()*230)*k/4,life:1.4,max:1.4,s:big?2*k:k})}n-=1}
+    if(P.x>SW+20)P.gone=true;
+  }
+  var alive=0,g=700*k/4;
+  for(var i=0;i<plowFx.length;i++){
+    var f=plowFx[i];if(f.life<=0)continue;
+    f.life-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;
+    if(f.t)f.vy+=g*dt;else{f.vx*=.97;f.s+=k*3*dt}
+    if(f.t&&f.y>SH)f.life=0;
+    if(f.life>0)alive++;
+  }
+  if(P.gone&&!alive){plow=null;plowFx.length=0;pileDirty=true}
+}
+function plowPaint(){
+  var P=plow,k=P.k,top=SH-TH*k,x=Math.round(P.x);
+  if(!P.gone){
+    sc.drawImage(plowBeam,x+63*k,top+15*k);
+    sc.fillStyle="rgba(12,22,44,.22)";sc.fillRect(x+5*k,SH-k,72*k,k);
+    var wf=Math.floor(P.dist/(2.75*k))%4;
+    sc.drawImage(plowWheel[wf],x+9*k,top+32*k);sc.drawImage(plowWheel[wf],x+41*k,top+32*k);
+    sc.drawImage(plowBody[P.lit],x,top-P.bob*k);
+    if(P.lit)sc.drawImage(plowGlow,x+38*k,top-(2+P.bob)*k);
+    /* the snow wave rolling in front of the blade */
+    if(P.mound>k){
+      /* snow riding up the blade face, then sloping down into the untouched snow ahead */
+      var x0=x+75*k,cx=Math.round(P.cutX/k)*k,mw=Math.max(5*k,P.mound*.8),lo=Math.min(P.ahead,P.mound),cols=[],px0,h;
+      for(px0=x0;px0<cx+mw;px0+=k){
+        if(px0<cx)h=P.mound*(.6+.4*(px0-x0)/Math.max(k,cx-x0));
+        else{var u=(px0-cx)/mw;h=lo+(P.mound-lo)*(1-u*u)}
+        h+=k*1.6*Math.sin((px0+P.dist*.35)/(2.3*k))*Math.min(1,P.mound/(8*k)); /* churning crest */
+        cols.push(px0,Math.max(k,Math.round(h/k)*k));
+      }
+      sc.fillStyle="#e3eefa";sc.beginPath();for(var j=0;j<cols.length;j+=2)sc.rect(cols[j],SH-cols[j+1],k,cols[j+1]);sc.fill();
+      sc.fillStyle="#fff";sc.beginPath();for(j=0;j<cols.length;j+=2)sc.rect(cols[j],SH-cols[j+1],k,k);sc.fill();
+      sc.fillStyle="#bcd6f0";sc.beginPath();for(j=0;j<cols.length;j+=2){var sh=Math.round(cols[j+1]*.3/k)*k;sc.rect(cols[j],SH-sh,k,sh)}sc.fill();
+    }
+  }
+  for(var i=0;i<plowFx.length;i++){
+    var f=plowFx[i];if(f.life<=0)continue;
+    var a=f.life/f.max;
+    if(f.t){sc.globalAlpha=Math.min(1,a*1.6);sc.fillStyle="#fff"}else{sc.globalAlpha=a*.45;sc.fillStyle="#c4ccd6"}
+    var s2=Math.round(f.s/k)*k;sc.fillRect(Math.round(f.x/k)*k,Math.round(f.y/k)*k,s2,s2);
+  }
+  sc.globalAlpha=1;
 }
 function xmasTheme(id){
   document.documentElement.setAttribute("data-theme",id);
@@ -704,7 +900,7 @@ function xmasTheme(id){
   if(on===xOn)return;
   xOn=on;
   cancelAnimationFrame(xRaf);
-  if(!on)return;
+  if(!on){plow=null;plowFx.length=0;return}
   drawTree(xFrame);sizeXmas();
   if(!xStill){xLast=performance.now();xRaf=requestAnimationFrame(snowStep)}
 }

@@ -6,24 +6,35 @@
   if (window.__mwWelcomeLoaded) return;
   window.__mwWelcomeLoaded = true;
 
+  /* Newest first. Keep each line to a few words: [TAG, text] where TAG is NEW, FIX or BETTER.
+     Add a new entry at the TOP for every update; the popup shows again for everyone when the top version changes. */
   var CHANGELOG = [
     {
-      v: "2.1.0", date: "Dec 2026", title: "Minason gets profiles and staff tools",
+      v: "2.9.0", date: "Dec 2026", title: "Cleaner chat, custom roles",
       items: [
-        "OWNER and MOD staff roles, with gold OWNER and blue MOD tags",
-        "Profiles with profile pictures and a history of previous usernames",
-        "Three username changes per day, with owner-controlled overrides",
-        "Timed-out users show a red MUTED tag in the sidebar and on their earlier chat messages",
-        "A required school schedule setup now powers the Dynamic Island",
-        "Vice City colourway, GIPHY key failover, and a three-hour public-chat retention cycle",
-        "Direct messages, 1:1 calls, replies, stickers and GIFs"
+        ["NEW", "Announcements pop up for everyone"],
+        ["NEW", "Custom staff roles with their own name and color"],
+        ["NEW", "GIF and sticker favorites"],
+        ["NEW", "Snowplow clears the Christmas snow"],
+        ["FIX", "Ended announcements can't be ended again"],
+        ["BETTER", "Tidier chat on small screens"],
+        ["BETTER", "Shorter update notes"]
+      ]
+    },
+    {
+      v: "2.1.0", date: "Dec 2026", title: "Profiles and staff tools",
+      items: [
+        ["NEW", "OWNER and MOD tags"],
+        ["NEW", "Profiles with photos and name history"],
+        ["NEW", "Direct messages, 1:1 calls and replies"],
+        ["NEW", "Vice City theme"]
       ]
     },
     {
       v: "1.x", date: "Earlier", title: "Where it started",
       items: [
-        "Minason Chat with live group calls and ringing",
-        "Christmas theme, a new loading screen and more colour themes"
+        ["NEW", "Group calls in Minason Chat"],
+        ["NEW", "Christmas theme and a new loading screen"]
       ]
     }
   ];
@@ -53,6 +64,13 @@
     ".mww-rel b i{font-style:normal;font-weight:600;color:#9a9ab4;font-size:12px}",
     ".mww-rel ul{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.45;color:#dcdcea}",
     ".mww-rel li{margin:3px 0}",
+    ".mww-rel ul{list-style:none;padding:0;margin:10px 0 0}",
+    ".mww-it{display:flex;align-items:center;gap:10px;margin:0;padding:7px 0;font-size:14px;line-height:1.3;color:#f2f2f8}",
+    ".mww-it+.mww-it{border-top:1px solid rgba(255,255,255,.07)}",
+    ".mww-tg{flex:none;min-width:54px;padding:3px 0;border-radius:7px;text-align:center;font-size:10px;font-weight:800;letter-spacing:.06em}",
+    ".mww-tg.new{background:rgba(48,209,88,.18);color:#30d158}",
+    ".mww-tg.fix{background:rgba(255,159,10,.18);color:#ff9f0a}",
+    ".mww-tg.better{background:rgba(10,132,255,.2);color:#64a8ff}",
     ".mww-row{display:flex;gap:8px;margin-top:14px}",
     ".mww-btn{flex:1;height:46px;border:0 !important;border-radius:15px;font-size:15px;font-weight:700;cursor:pointer;color:#fff !important;background:var(--mw-accent,#8f7cff) !important;transition:transform .3s cubic-bezier(.34,1.56,.64,1),opacity .25s}",
     ".mww-btn:active{transform:scale(.97)}",
@@ -105,7 +123,13 @@
       b.appendChild($("i", "", r.date));
       box.appendChild(b);
       var ul = $("ul");
-      r.items.forEach(function (t) { ul.appendChild($("li", "", t)); });
+      r.items.forEach(function (it) {
+        var tag = typeof it === "string" ? "NEW" : it[0], txt = typeof it === "string" ? it : it[1];
+        var li = $("li", "mww-it");
+        li.appendChild($("span", "mww-tg " + String(tag).toLowerCase(), tag));
+        li.appendChild($("span", "mww-tx", txt));
+        ul.appendChild(li);
+      });
       box.appendChild(ul);
       card.appendChild(box);
     });
