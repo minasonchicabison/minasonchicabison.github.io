@@ -393,7 +393,7 @@ body.mw-starting > :first-child {
         ]]></script>
               <script src="./app/scramjet/scramjet.js?v=970a3484afd6"></script>
         <script src="./app/controller/controller.api.js?v=970a3484afd6"></script>
-        <script src="./app/classic/minason-classic.js?v=wisp-legal-2.4.0"></script>
+        <script src="./app/classic/minason-classic.js?v=v1"></script>
         <script src="./app/classic/minason-schedule.js?v=2.2.0"></script>
         <script src="./app/classic/minason-chat.js?v=3.2.13"></script>
         <script src="./app/classic/minason-fx.js?v=fx-1.0.1"></script>
