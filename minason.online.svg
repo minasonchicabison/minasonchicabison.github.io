@@ -398,7 +398,7 @@ body.mw-starting > :first-child {
         <script src="./app/classic/minason-chat.js?v=3.2.13"></script>
         <script src="./app/classic/minason-fx.js?v=fx-1.0.1"></script>
         <script src="./app/classic/minason-fx-layout-fix.js?v=2"></script>
-        <script src="./app/classic/minason-games.js?v=3"></script>
+        <script src="./app/classic/minason-games.js?v=2"></script>
       </body>
     </html>
   </foreignObject>
