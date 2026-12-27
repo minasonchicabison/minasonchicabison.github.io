@@ -13,17 +13,6 @@
   if (window.__minasonChatLoaded) return;
   window.__minasonChatLoaded = true;
 
-  var CHAT_ASSET_BASE = (function () {
-    try {
-      var script = document.currentScript;
-      if (script && script.src) return new URL(".", script.src).href;
-    } catch (e) {}
-    try { return new URL("./app/classic/", document.baseURI).href; } catch (e) { return "./app/classic/"; }
-  })();
-  function chatAsset(name) {
-    try { return new URL(name, CHAT_ASSET_BASE).href; } catch (e) { return CHAT_ASSET_BASE + name; }
-  }
-
   var CONFIG = Object.assign({
     supabaseUrl: "https://jfyiacqukplisjqoduwz.supabase.co",
     supabaseAnonKey: "sb_publishable_WdMhXxnm_hbValzrizv0gg_-bPU9C6I",
@@ -313,7 +302,7 @@
     sb: null, ch: null, ready: false, online: 0, callCount: 0, reconnectTimer: 0, reconnectAttempts: 0, authSetupNeeded: false,
     inCall: false, joining: false, room: null, callStart: 0, timer: 0, callIsDm: false,
     ring: null, ringTimer: 0, dismissed: {}, lastSend: 0, sheetOpen: false, needAudio: false,
-    sanc: {}, seenMod: {}, seenMsg: {}, reply: null, sideOpen: false, pickOpen: false, userRoles: {}, userRolesLoaded: false, typingPeers: {}, typingTimers: {}, typingTimer: 0, typingSent: false, typingTarget: "", typingLast: 0, scareAudioCtx: null, scareLast: 0,
+    sanc: {}, seenMod: {}, seenMsg: {}, reply: null, sideOpen: false, pickOpen: false,
     pk: { prov: "", kind: "stickers", q: "", gen: 0, timer: 0, fav: false }, syncTimer: 0
   };
   (function restoreStaff() {
@@ -397,12 +386,6 @@
     ".mwc-banner.on{display:flex}",
     ".mwc-join{border:0 !important;border-radius:14px;padding:6px 14px;background:#30d158 !important;color:#000 !important;font-weight:700;font-size:13px;cursor:pointer}",
     ".mwc-list{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;scrollbar-width:thin}",
-    ".mwc-typing{flex:none;min-height:22px;padding:0 18px 6px;display:flex;align-items:center;gap:4px;color:#8e8e93;font-size:11px;opacity:0;transition:opacity .15s;pointer-events:none;overflow:hidden}",
-    ".mwc-typing.on{opacity:1}",
-    ".mwc-typing-dots{display:inline-flex;align-items:center;gap:3px;margin-left:3px}",
-    ".mwc-typing-dots i{width:3px;height:3px;border-radius:50%;background:#aab4c8;animation:mwcTyping 1s ease-in-out infinite}",
-    ".mwc-typing-dots i:nth-child(2){animation-delay:.14s}.mwc-typing-dots i:nth-child(3){animation-delay:.28s}",
-    "@keyframes mwcTyping{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}",
     ".mwc-empty{margin:auto;text-align:center;color:#8e8e93;font-size:14px;line-height:1.5;padding:0 30px}",
     ".mwc-time{align-self:center;margin:12px 0 4px;color:#8e8e93;font-size:11px;font-weight:600}",
     ".mwc-sys{align-self:center;margin:8px 0;color:#8e8e93;font-size:12px;text-align:center;max-width:90%}",
@@ -418,15 +401,6 @@
     ".mwc-row.mine .mwc-who{margin:0 12px 2px 0}",
     ".mwc-adm{display:inline-flex;align-items:center;gap:3px;margin-left:5px;padding:1px 6px 1px 4px;border-radius:8px;background:linear-gradient(180deg,#ffe27a,#f5b301);color:#3b2a00;font:800 9px/12px -apple-system,system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;box-shadow:0 0 8px rgba(245,179,1,.45);flex:none}",
     ".mwc-mod{display:inline-flex;align-items:center;gap:3px;margin-left:5px;padding:1px 6px;border-radius:8px;background:linear-gradient(180deg,#a5dcff,#268fff);color:#061d38;font:800 9px/12px system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;box-shadow:0 0 8px rgba(38,143,255,.4);flex:none}",
-    ".mwc-role-tag{display:inline-flex;align-items:center;gap:3px;margin-left:5px;padding:1px 6px;border-radius:8px;background:linear-gradient(180deg,#a5dcff,#268fff);color:#061d38;font:800 9px/12px system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;box-shadow:0 0 8px rgba(38,143,255,.4);flex:none}",
-    ".mwc-scare-overlay{position:fixed;inset:0;z-index:2147483640;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 42%,rgba(74,12,27,.96),rgba(5,4,9,.985) 68%);color:#fff;font-family:system-ui,sans-serif;opacity:0;animation:mwcScareIn .32s ease-out forwards}",
-    ".mwc-scare-card{display:flex;flex-direction:column;align-items:center;gap:18px;width:min(520px,100%);text-align:center}",
-    ".mwc-scare-image{display:block;width:100%;height:auto;max-height:58vh;object-fit:contain;border-radius:10px;box-shadow:0 10px 60px rgba(0,0,0,.7),0 0 44px rgba(167,18,54,.24)}",
-    ".mwc-scare-title{font-size:clamp(23px,5vw,34px);font-weight:900;letter-spacing:.12em;text-transform:uppercase;text-shadow:0 0 20px rgba(255,35,65,.5)}",
-    ".mwc-scare-by{font-size:12px;color:#c3aeb5}",
-    ".mwc-scare-close{border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:9px 24px;background:rgba(255,255,255,.09);color:#fff;font:700 12px system-ui,sans-serif;cursor:pointer}",
-    "@keyframes mwcScareIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}",
-    "@media(prefers-reduced-motion:reduce){.mwc-scare-overlay{animation:none;opacity:1}}",
     ".mwc-muted-tag{display:inline-flex;align-items:center;margin-left:5px;padding:1px 6px;border-radius:7px;background:rgba(255,59,48,.2);color:#ff7770;border:1px solid rgba(255,69,58,.35);font:800 9px/12px system-ui,sans-serif;letter-spacing:.07em;flex:none}",
     ".mwc-side-tools{display:flex;padding:8px 12px 4px}",
     ".mwc-clear-chat{flex:none;border:1px solid rgba(255,69,58,.28);border-radius:9px;padding:5px 8px;background:rgba(255,69,58,.13);color:#ff928a;font:700 9px system-ui,sans-serif;cursor:pointer;white-space:nowrap}",
@@ -728,11 +702,7 @@
   function tagStyle(hex){var h=okColor(hex);if(!h)return null;var r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);function mix(v,t){return Math.round(v+(255-v)*t)}var hi="rgb("+mix(r,.3)+","+mix(g,.3)+","+mix(b,.3)+")";var lum=(.299*r+.587*g+.114*b)/255;return{bg:"linear-gradient(180deg,"+hi+","+h+")",fg:lum>.62?"#111":"#fff"}}
   function adminTag(role,label,color){var isMod=role==="mod",t=$("span",isMod?"mwc-mod":"mwc-adm");t.appendChild(icon(isMod?P.shield:P.star,9));t.appendChild(document.createTextNode(isMod?(clean(label,16).trim()||"MOD"):"OWNER"));if(isMod){var ts=tagStyle(color);if(ts){t.style.setProperty("background",ts.bg,"important");t.style.setProperty("color",ts.fg,"important")}}return t}
   /* the role name + color to show for a chat message (live data beats what was saved with it) */
-  function roleLabelOK(value){var s=String(value||"").replace(/\s+/g," ").trim();return s.length>0&&s.length<=16&&/^[A-Za-z0-9][A-Za-z0-9 ._-]*$/.test(s)&&!isBadName(s)?s:""}
-  function roleTag(label,color){var t=$("span","mwc-role-tag");t.appendChild(icon(P.shield,9));t.appendChild(document.createTextNode(clean(label,16).trim()||"ROLE"));var ts=tagStyle(color);if(ts){t.style.setProperty("background",ts.bg,"important");t.style.setProperty("color",ts.fg,"important")}return t}
-  function tagFor(m){if(m.role==="owner")return["OWNER",""];if(m.role==="mod"){var pe=m.did&&S.peers[m.did];return[m.mine?(S.staffLabel||m.label||"MOD"):(pe&&pe.adm?pe.label:(m.label||"MOD")),m.mine?(S.staffColor||m.color||""):(pe&&pe.adm?pe.color:(m.color||""))]}var r=m.did&&S.userRoles[m.did];return r?[r.label,r.color]:["",""]}
-  function memberTag(did,role,label,color){if(role==="owner")return adminTag("owner");if(role==="mod")return adminTag("mod",label,color);var r=S.userRoles[did];return r?roleTag(r.label,r.color):null}
-  function loadUserRoles(){if(!S.sb)return Promise.resolve(false);return S.sb.rpc("mwc_user_role_directory").then(function(res){if(res&&res.error)throw res.error;var map={};(Array.isArray(res&&res.data)?res.data:[]).forEach(function(r){var did=clean(r.did,32),label=roleLabelOK(r.role_label),color=okColor(r.role_color);if(/^[a-z0-9]{12,24}$/.test(did)&&label)map[did]={id:String(r.role_id||""),label:label,color:color,name:safeDisplayName(r.display_name,24,"Guest")}});S.userRoles=map;S.userRolesLoaded=true;Object.keys(S.peers).forEach(function(did){var p=S.peers[did];if(p&&!p.adm){var rr=map[did];p.label=rr?rr.label:"";p.color=rr?rr.color:""}});if(E.account)renderAccount();if(E.sideList)renderSide();if(E.list)renderList();renderTyping();return true}).catch(function(err){S.userRolesLoaded=false;console.warn("Minason Chat member roles unavailable:",err&&err.message?err.message:err);return false})}
+  function tagFor(m){var pe=m.did&&S.peers[m.did];if(m.mine)return[S.staffLabel||m.label||"",S.staffColor||m.color||""];if(pe&&pe.adm)return[pe.label||m.label||"",pe.color||m.color||""];return[m.label||"",m.color||""]}
   function mutedTag(){return $("span","mwc-muted-tag","MUTED")}
   function openProfile(did) {
     did = did || S.did;
@@ -998,7 +968,7 @@
       reply: m.reply || null
     };
     var tries = [modernRow, legacyRow];
-    if (m.label || m.color) {
+    if (role === "mod" && (m.label || m.color)) {
       var extra = { role_label: clean(m.label, 16).trim() || null, role_color: okColor(m.color) || null };
       tries = [Object.assign({}, modernRow, extra), modernRow, Object.assign({}, legacyRow, extra), legacyRow];
     }
@@ -1202,7 +1172,6 @@
     E.banner.appendChild(E.bannerTxt); E.banner.appendChild(jb);
 
     E.list = $("div", "mwc-list");
-    E.typing = $("div", "mwc-typing"); E.typing.setAttribute("aria-live","polite"); E.typing.setAttribute("aria-label","Typing status");
     E.lock = $("div", "mwc-lock");
 
     /* sticker picker */
@@ -1254,8 +1223,7 @@
     E.input.placeholder = "Message";
     E.input.maxLength = CONFIG.maxLen;
     E.input.setAttribute("autocomplete", "off");
-    E.input.addEventListener("input", function(){updateSend();handleTypingInput()});
-    E.input.addEventListener("blur", stopTyping);
+    E.input.addEventListener("input", updateSend);
     E.input.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); sendMsg(); } });
     E.send = $("button", "mwc-send");
     E.send.type = "button";
@@ -1266,7 +1234,7 @@
 
     E.gate = $("div", "mwc-gate");
 
-    main.appendChild(head); main.appendChild(E.banner); main.appendChild(E.list); main.appendChild(E.typing); main.appendChild(E.lock);
+    main.appendChild(head); main.appendChild(E.banner); main.appendChild(E.list); main.appendChild(E.lock);
     main.appendChild(pk); main.appendChild(E.replyBar); main.appendChild(comp);
     p.appendChild(E.side); p.appendChild(main); p.appendChild(E.gate);
     ["keydown", "keyup", "keypress"].forEach(function (ev) {
@@ -1350,9 +1318,7 @@
     var input = null;
     if (bar) {
       var ins = bar.querySelectorAll("input");
-      for (var i = 0; i < ins.length; i++) {
-        if (ins[i].offsetParent !== null) { input = ins[i]; break; }
-      }
+      for (var i = 0; i < ins.length; i++) { if (ins[i].offsetParent !== null) { input = ins[i]; break; } }
     }
     if (input) {
       var host = input, par = input.parentElement;
@@ -1391,7 +1357,7 @@
       (E.gate.classList.contains("on") && g ? g : E.input).focus();
     }, 260);
   }
-  function closePanel() { stopTyping(); S.open = false; S.sideOpen = false; closeMenu(); E.panel.classList.remove("open"); renderSide(); }
+  function closePanel() { S.open = false; S.sideOpen = false; closeMenu(); E.panel.classList.remove("open"); renderSide(); }
   function updateBadge() {
     var n = totalUnread();
     E.badge.textContent = n > 99 ? "99+" : String(n);
@@ -1409,10 +1375,10 @@
   function shake(el) { el.classList.remove("mwc-shake"); void el.offsetWidth; el.classList.add("mwc-shake"); }
 
   function openThread(key) {
-    stopTyping(); S.active = key; S.sideOpen = false;
+    S.active = key; S.sideOpen = false;
     thr(key).unread = 0;
     clearReply(); togglePick(false); closeMenu();
-    renderHead(); renderSide(); renderList(true); renderTyping(); updateComposer(); updateBadge();
+    renderHead(); renderSide(); renderList(true); updateComposer(); updateBadge();
     if (S.open) setTimeout(function () { if (!E.input.disabled) E.input.focus(); }, 60);
   }
 
@@ -1561,7 +1527,6 @@
     E.accountName.appendChild($("span", "mwc-account-username", S.name || "Guest"));
     if (S.owner) E.accountName.appendChild(adminTag("owner"));
     else if (S.mod) E.accountName.appendChild(adminTag("mod",S.staffLabel,S.staffColor));
-    else if (S.userRoles[S.did]) E.accountName.appendChild(roleTag(S.userRoles[S.did].label,S.userRoles[S.did].color));
     E.account.title = "Profile settings for " + (S.name || "Guest");
     E.account.setAttribute("aria-label", "Profile settings for " + (S.name || "Guest"));
   }
@@ -1588,7 +1553,7 @@
       if (opts.online) av.appendChild($("i", opts.inCall ? "call" : ""));
       var tt = $("div", "mwc-tt");
       var tn = $("div", "mwc-tn", name);
-      if (opts.adm) tn.appendChild(adminTag(opts.role,opts.label,opts.color)); else if (opts.label) tn.appendChild(roleTag(opts.label,opts.color));
+      if (opts.adm) tn.appendChild(adminTag(opts.role,opts.label,opts.color));
       if (opts.did && timedOut(opts.did)) tn.appendChild(mutedTag());
       tt.appendChild(tn); tt.appendChild($("div", "mwc-ts", sub));
       b.appendChild(av); b.appendChild(tt);
@@ -1624,7 +1589,7 @@
     var past = Object.keys(S.threads).filter(function (k) { return k.indexOf("dm:") === 0 && !S.peers[k.slice(3)]; });
     if (past.length) {
       L.appendChild($("div", "mwc-side-h", "Offline"));
-      past.forEach(function(k){var did=k.slice(3),peer=S.peers[did]||{},rr=S.userRoles[did];row(k,dmName(did),"Offline",{off:true,did:did,adm:!!peer.adm,role:peer.role,label:peer.label||(rr&&rr.label)||"",color:peer.color||(rr&&rr.color)||""})});
+      past.forEach(function(k){var did=k.slice(3),peer=S.peers[did]||{};row(k,dmName(did),"Offline",{off:true,did:did,adm:!!peer.adm,role:peer.role})});
     }
   }
 
@@ -1656,10 +1621,10 @@
         avatar.addEventListener("click", function (e) { e.stopPropagation(); openProfile(m.did); });
       }
       var stack = $("div", "mwc-stack");
-      var tf = tagFor(m); if (!gp && (!m.mine || m.adm || tf[0])) {
+      if (!gp && (!m.mine || m.adm)) {
         var who = $("div", "mwc-who" + (m.adm ? " adm" : ""));
         who.appendChild(document.createTextNode(m.mine ? "You" : m.name));
-        if (m.adm) who.appendChild(adminTag(m.role, tf[0], tf[1])); else if (tf[0]) who.appendChild(roleTag(tf[0], tf[1]));
+        if (m.adm) { var tf = tagFor(m); who.appendChild(adminTag(m.role, tf[0], tf[1])); }
         if (timedOut(m.did)) who.appendChild(mutedTag());
         if(m.did){who.style.cursor="pointer";who.addEventListener("click",function(){openProfile(m.did)})}
         stack.appendChild(who);
@@ -1718,7 +1683,7 @@
     var mid = clean(p.mid, 40) || uid();
     if (S.seenMsg[mid]) return null;
     var _si=staffOf(p.adm),role=_si?_si.role:"user";
-    var adm=role!=="user";var memberRole=!adm?S.userRoles[did]:null;var name=safeDisplayName(p.name,24,"Guest");if(!adm&&reserved(name))name+=" (reserved)";
+    var adm=role!=="user";var name=safeDisplayName(p.name,24,"Guest");if(!adm&&reserved(name))name+=" (reserved)";
     var cachedProfile = S.profiles[did] || {};
     var incomingAvatar = typeof p.avatarData === "string" && /^data:image\/(?:jpeg|png|webp);base64,/i.test(p.avatarData) && p.avatarData.length <= 160000 ? p.avatarData : (cachedProfile.avatarData || "");
     S.profiles[did] = {name:name,avatarData:incomingAvatar,usernameHistory:cachedProfile.usernameHistory||[],usernameChanges:cachedProfile.usernameChanges||[]};
@@ -1727,13 +1692,8 @@
     if (p.reply && typeof p.reply === "object" && p.reply.mid) rep = { mid: clean(p.reply.mid, 40), name: safeDisplayName(p.reply.name, 24, "User"), text: clean(p.reply.text, 90) };
     var ts = Number(p.ts);
     if (!Number.isFinite(ts) || ts <= 0) ts = Date.now();
-    return { type:"msg",mid:mid,did:did,name:name,role:role,adm:adm,label:_si?_si.label:(memberRole?memberRole.label:""),color:_si?(_si.color||""):(memberRole?memberRole.color:""),text:text,sticker:stk,reply:rep,ts:ts,mine:false,avatarData:incomingAvatar };
+    return { type:"msg",mid:mid,did:did,name:name,role:role,adm:adm,label:_si?_si.label:"",color:_si?(_si.color||""):"",text:text,sticker:stk,reply:rep,ts:ts,mine:false,avatarData:incomingAvatar };
   }
-  function sendTypingState(active){if(!S.ch||!S.ready){if(!active){S.typingSent=false;S.typingTarget=""}return}var to=active?(peerOf(S.active)||""):S.typingTarget;if(active){S.typingSent=true;S.typingTarget=to;S.typingLast=Date.now()}else{if(!S.typingSent)return;S.typingSent=false;S.typingTarget=""}try{S.ch.send({type:"broadcast",event:"typing",payload:{did:S.did,name:S.name||"Guest",adm:S.admin?S.proof:"",to:to,typing:!!active,ts:Date.now()}})}catch(e){}}
-  function stopTyping(){clearTimeout(S.typingTimer);S.typingTimer=0;sendTypingState(false)}
-  function handleTypingInput(){if(!E.input||E.input.disabled||!E.input.value.trim()){stopTyping();return}var now=Date.now(),to=peerOf(S.active)||"";if(S.typingSent&&S.typingTarget!==to)stopTyping();if(!S.typingSent||now-S.typingLast>1500)sendTypingState(true);clearTimeout(S.typingTimer);S.typingTimer=setTimeout(stopTyping,2400)}
-  function onTyping(p){if(!p||typeof p!=="object")return;var did=clean(p.did,32),to=clean(p.to,32);if(!/^[a-z0-9]{12,24}$/.test(did)||did===S.did||(to&&to!==S.did))return;clearTimeout(S.typingTimers[did]);if(p.typing!==true){delete S.typingPeers[did];delete S.typingTimers[did];renderTyping();return}var si=staffOf(p.adm),mr=!si?S.userRoles[did]:null;S.typingPeers[did]={did:did,name:safeDisplayName(p.name,24,"Guest"),to:to,role:si?si.role:"user",label:si?si.label:(mr?mr.label:""),color:si?(si.color||""):(mr?(mr.color||""):""),until:Date.now()+3800};S.typingTimers[did]=setTimeout(function(){delete S.typingPeers[did];delete S.typingTimers[did];renderTyping()},3900);renderTyping()}
-  function renderTyping(){if(!E.typing)return;clear(E.typing);var pd=peerOf(S.active),now=Date.now(),arr=Object.keys(S.typingPeers).map(function(k){return S.typingPeers[k]}).filter(function(p){return p&&p.until>now&&(S.active==="global"?!p.to:(p.to===S.did&&p.did===pd))});if(!arr.length){E.typing.classList.remove("on");return}E.typing.classList.add("on");if(arr.length===1){var p=arr[0];E.typing.appendChild(document.createTextNode(p.name));var tag=memberTag(p.did,p.role,p.label,p.color);if(tag)E.typing.appendChild(tag);E.typing.appendChild(document.createTextNode(" is typing"))}else{E.typing.appendChild(document.createTextNode(arr.length>2?arr[0].name+", "+arr[1].name+" and "+(arr.length-2)+" others are typing":arr[0].name+" and "+arr[1].name+" are typing"))}var dots=$("span","mwc-typing-dots");for(var i=0;i<3;i++)dots.appendChild($("i",""));E.typing.appendChild(dots)}
   function onMsg(p) {
     if (S.chatLocked) return;
     var m = parseIncoming(p);
@@ -1778,7 +1738,6 @@
     if (now - S.lastSend < 600) return false;
     if (!S.ready || !S.ch) { shake(E.input); return false; }
 
-    stopTyping();
     var mid = uid();
     var rep = S.reply ? { mid: S.reply.mid, name: S.reply.name === "yourself" ? S.name : S.reply.name, text: S.reply.text } : null;
     var role = S.owner ? "owner" : (S.mod ? "mod" : "user");
@@ -1797,10 +1756,9 @@
     }
 
     S.lastSend = now;
-    var sentRole = S.userRoles[S.did] || null;
     var sentMessage = {
       type: "msg", mid: mid, did: S.did, name: S.name, role: role, adm: S.admin,
-      label: S.mod ? (S.staffLabel || "") : (!S.owner && sentRole ? sentRole.label : ""), color: S.mod ? (S.staffColor || "") : (!S.owner && sentRole ? sentRole.color : ""),
+      label: S.mod ? (S.staffLabel || "") : "", color: S.mod ? (S.staffColor || "") : "",
       text: c.text || "", sticker: c.sticker || "", reply: rep, ts: now, mine: true
     };
     pushMsgTo(key, sentMessage, false);
@@ -1842,7 +1800,7 @@
     if (m.text) item("Copy text", function () { try { navigator.clipboard.writeText(m.text); toast("Copied"); } catch (e) {} });
     if (m.sticker && okSticker(m.sticker)) item(favHas(m.sticker) ? "Remove from favorites" : "Add to favorites", function () { var on = favToggle(m.sticker, m.sticker); toast(on ? "Added to favorites" : "Removed from favorites"); });
     if (can("deleteMessages") && S.active === "global") item("Delete message", function () { deleteChatMessage(m.mid); }, "danger");
-    if (S.owner && m.did) item("Manage member role", function () { customRolePanel(m.did,m.name); }, "gold"); if (anyMod() && !m.mine && !m.adm && m.did) item("Moderate " + snip(m.name, 14) + "\u2026", function () { modDialog(m.did, m.name); }, "gold");
+    if (anyMod() && !m.mine && !m.adm && m.did) item("Moderate " + snip(m.name, 14) + "\u2026", function () { modDialog(m.did, m.name); }, "gold");
     E.panel.appendChild(mn);
     var pr = E.panel.getBoundingClientRect();
     var x = ev.clientX - pr.left, y = ev.clientY - pr.top;
@@ -2047,105 +2005,19 @@
       if(t===S.did&&!had){if(k==="block"){renderSiteBlock();return}notice(k==="to"?"You're timed out":(k==="mc"?"You're muted in chat":(k==="mk"?"You're muted in calls":"Your access is blocked")),[["By",clean(x.by,24)||senderRole.toUpperCase()],["Time left",remTxt(until),"left"],["Reason",clean(x.reason,120)||"No reason given"]]);enforce()}
     });renderSiteBlock();renderSide();renderList();updateComposer();
   }
-  /* ---------- spooky surprise effects ---------- */
-  function warmScareAudio() {
-    try {
-      var Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      if (!S.scareAudioCtx || S.scareAudioCtx.state === "closed") S.scareAudioCtx = new Ctx();
-      if (S.scareAudioCtx.state !== "running" && S.scareAudioCtx.resume) S.scareAudioCtx.resume().catch(function () {});
-    } catch (e) {}
-  }
-  var scareSoundBufferPromise = null;
-  function playScareSound() {
-    try {
-      var ctx = S.scareAudioCtx;
-      if (!ctx) return;
-      var ready = ctx.state === "running" ? Promise.resolve() : Promise.resolve(ctx.resume()).catch(function () {});
-      if (!scareSoundBufferPromise) {
-        scareSoundBufferPromise = fetch(chatAsset("minason-scare.mp3"), { cache: "force-cache" })
-          .then(function (r) { if (!r.ok) throw new Error("Scare audio unavailable (" + r.status + ")"); return r.arrayBuffer(); })
-          .then(function (data) { return ctx.decodeAudioData(data); })
-          .catch(function (e) { scareSoundBufferPromise = null; throw e; });
-      }
-      Promise.all([ready, scareSoundBufferPromise]).then(function (values) {
-        var activeCtx = S.scareAudioCtx;
-        if (!activeCtx || activeCtx.state !== "running") return;
-        var source = activeCtx.createBufferSource(), gain = activeCtx.createGain();
-        source.buffer = values[1];
-        gain.gain.value = 1;
-        source.connect(gain);
-        gain.connect(activeCtx.destination);
-        source.start();
-      }).catch(function (e) { console.warn("Minason Chat scare audio failed:", e && e.message ? e.message : e); });
-    } catch (e) {}
-  }
-  function showScareEffect(senderName){
-    if(document.visibilityState==="hidden"||!document.body)return;
-    var now=Date.now();if(now-S.scareLast<10000)return;S.scareLast=now;
-    var prior=document.querySelector(".mwc-scare-overlay");if(prior&&prior.parentNode)prior.parentNode.removeChild(prior);
-    var overlay=$("div","mwc mwc-scare-overlay");overlay.setAttribute("role","alert");overlay.setAttribute("aria-live","assertive");
-    var card=$("div","mwc-scare-card"),face=$("img","mwc-scare-image");
-    face.src=chatAsset("minason-scare.webp");face.alt="";face.decoding="async";face.draggable=false;
-    card.appendChild(face);card.appendChild($("div","mwc-scare-title","YOU'VE BEEN SPOOKED"));
-    card.appendChild($("div","mwc-scare-by","A spooky surprise from "+clean(senderName,24)));
-    var close=$("button","mwc-scare-close","Dismiss");close.type="button";card.appendChild(close);overlay.appendChild(card);document.body.appendChild(overlay);
-    playScareSound();
-    var timer=setTimeout(function(){if(overlay.parentNode)overlay.parentNode.removeChild(overlay)},3200);
-    close.addEventListener("click",function(){clearTimeout(timer);if(overlay.parentNode)overlay.parentNode.removeChild(overlay)});
-  }
-  function sendScare(targetDid,all){
-    if(!S.admin||!S.ch||!S.ready){toast("Scare effects are unavailable until chat is connected");return Promise.resolve(false)}
-    if(all&&!S.owner){toast("Only the OWNER can send a scare to everyone");return Promise.resolve(false)}
-    if(!all&&!can("timeout")){toast("Your staff role cannot trigger scare effects");return Promise.resolve(false)}
-    var payload={proof:S.proof,to:all?"":String(targetDid||""),all:!!all,by:S.name||"Staff",ts:Date.now(),id:uid()};
-    return Promise.resolve(S.ch.send({type:"broadcast",event:"scare",payload:payload})).then(function(result){
-      var status=typeof result==="string"?result:(result&&result.status);if(status&&status!=="ok")throw new Error("Scare broadcast returned "+status);
-      toast(all?"Sent a spooky surprise to connected members":"Sent a spooky surprise");return true;
-    }).catch(function(e){console.warn("Minason Chat scare broadcast failed:",e);toast("Couldn't send scare effect");return false});
-  }
-  function onScare(p, retry){
-    if(!p||typeof p!=="object")return;
-    var ts=Number(p.ts),now=Date.now();
-    if(!Number.isFinite(ts)||now-ts>15000||ts-now>5000)return;
-    if(!STAFF.loaded&&!retry){
-      loadStaffDir().then(function(){if(STAFF.loaded)onScare(p,true);});
-      return;
-    }
-    var sender=staffOf(String(p.proof||""));
-    if(!sender)return;
-    if(p.all===true){if(sender.role!=="owner")return}
-    else{if(!sender.perms||sender.perms.timeout!==true||String(p.to||"")!==S.did)return}
-    showScareEffect(clean(p.by,24)||"Staff");
-  }
-  function jumpscareAll(){
-    if(!S.owner){toast("Only the OWNER can send a scare to everyone");return}
-    if(!window.confirm("Send a brief spooky surprise to everyone currently connected to Minason Chat?"))return;
-    sendScare("",true);
-  }
   function modDialog(did,name){
     if(!S.admin||!did)return;var targetRole=S.peers[did]&&S.peers[did].role;if(targetRole==="owner"||(S.mod&&targetRole==="mod")){toast("Your role cannot moderate this staff account");return}
     var card=$("div","mwc-card"),ic=$("div","mwc-gicon"+(S.mod?" modblue":" gold"));ic.appendChild(icon(P.shield,26));card.appendChild(ic);card.appendChild($("h3","","Moderate "+name));
     function fld(label,el){var l=$("label","mwc-fld",label);l.appendChild(el);card.appendChild(l);return l}
-    var act=$("select"),opts=[["timeout","Timeout (chat + calls)","timeout"],["jumpscare","Spooky scare","timeout"],["rename","Force change name","rename"],["profile-lock","Lock name and profile photo","profiles"],["profile-unlock","Unlock name and profile photo","profiles"],["remove-pfp","Remove profile photo","profiles"],["clear","Remove restrictions","timeout"],["name-override","Reset username-change limit","usernameReset"],["site-block","Block from site","siteBlock"]].filter(function(o){return can(o[2])});
+    var act=$("select"),opts=[["timeout","Timeout (chat + calls)","timeout"],["rename","Force change name","rename"],["profile-lock","Lock name and profile photo","profiles"],["profile-unlock","Unlock name and profile photo","profiles"],["remove-pfp","Remove profile photo","profiles"],["clear","Remove restrictions","timeout"],["name-override","Reset username-change limit","usernameReset"],["site-block","Block from site","siteBlock"]].filter(function(o){return can(o[2])});
     if(!opts.length){toast("Your role has no moderation permissions");return}
     opts.forEach(function(o){var op=$("option","",o[1]);op.value=o[0];act.appendChild(op)});
     var dur=$("select");[[60000,"1 minute"],[300000,"5 minutes"],[600000,"10 minutes"],[1800000,"30 minutes"],[3600000,"1 hour"],[21600000,"6 hours"],[DAY,"1 day"],[0,"Until I remove it"]].forEach(function(o){var op=$("option","",o[1]);op.value=String(o[0]);dur.appendChild(op)});dur.value="300000";
     var reason=$("input");reason.type="text";reason.maxLength=120;reason.placeholder="Reason (they will see this)";
     var nn=$("input");nn.type="text";nn.maxLength=20;nn.placeholder="New name";
     fld("Action",act);var fd=fld("Duration",dur),fr=fld("Reason",reason),fn=fld("New name",nn);
-    function sync(){var a=act.value;fd.style.display=(a==="timeout"||a==="site-block")?"":"none";fn.style.display=a==="rename"?"":"none";fr.style.display=(a==="clear"||a==="profile-unlock"||a==="name-override"||a==="jumpscare")?"none":""}
-    act.addEventListener("change",sync);sync();var row=$("div","mwc-btnrow"),cancel=$("button","mwc-primary ghost","Cancel"),ok=$("button","mwc-primary red","Apply");cancel.type=ok.type="button";row.appendChild(cancel);row.appendChild(ok);card.appendChild(row);var ov=overlay(card);cancel.addEventListener("click",function(){closeOv(ov)});ok.addEventListener("click",function(){var a=act.value,o={target:did,tname:name,reason:reason.value.trim()};if(a==="timeout"){o.act="timeout";o.dur=+dur.value}else if(a==="site-block"){o.act="site-block";o.dur=+dur.value;if(!o.reason){shake(reason);reason.focus();return}}else if(a==="jumpscare"){sendScare(did,false);closeOv(ov);return}else if(a==="rename"){var raw=nn.value.replace(/\s+/g," ").trim();if(raw.length<2||isBadName(raw)){shake(nn);toast("That name is not allowed");return}var n=clean(raw,20);if(n.length<2||reserved(n)){shake(nn);return}o.act="rename";o.newName=n}else o.act=a;sendMod(o);closeOv(ov)});
-  }
-
-  function launchClickEvent() {
-    if (!S.owner) { toast("Only the OWNER can start click events"); return; }
-    var api = window.minasonClickEvent;
-    if (!api || typeof api.start !== "function") {
-      toast("Click event could not initialize. Refresh the page and try again.");
-      return;
-    }
-    api.start();
+    function sync(){var a=act.value;fd.style.display=(a==="timeout"||a==="site-block")?"":"none";fn.style.display=a==="rename"?"":"none";fr.style.display=(a==="clear"||a==="profile-unlock"||a==="name-override")?"none":""}
+    act.addEventListener("change",sync);sync();var row=$("div","mwc-btnrow"),cancel=$("button","mwc-primary ghost","Cancel"),ok=$("button","mwc-primary red","Apply");cancel.type=ok.type="button";row.appendChild(cancel);row.appendChild(ok);card.appendChild(row);var ov=overlay(card);cancel.addEventListener("click",function(){closeOv(ov)});ok.addEventListener("click",function(){var a=act.value,o={target:did,tname:name,reason:reason.value.trim()};if(a==="timeout"){o.act="timeout";o.dur=+dur.value}else if(a==="site-block"){o.act="site-block";o.dur=+dur.value;if(!o.reason){shake(reason);reason.focus();return}}else if(a==="rename"){var raw=nn.value.replace(/\s+/g," ").trim();if(raw.length<2||isBadName(raw)){shake(nn);toast("That name is not allowed");return}var n=clean(raw,20);if(n.length<2||reserved(n)){shake(nn);return}o.act="rename";o.newName=n}else o.act=a;sendMod(o);closeOv(ov)});
   }
 
   /* ---------- staff tools (iOS-style action sheet) ---------- */
@@ -2160,8 +2032,7 @@
     }
     if (can("announce")) item("Send announcement", "Pops up for everyone", "", announcePanel);
     if (S.owner) {
-      item("Start click event · 20 seconds", "Start a live click event for everyone", "gold", launchClickEvent);
-      item("Member roles", "Create colored badges and assign or remove them", "gold", customRolePanel); item("Jumpscare all", "Surprise everyone currently connected", "red", jumpscareAll); item("Staff panel", "Staff accounts, permissions, colors and PINs", "", staffPanel);
+      item("Staff panel", "Roles, colors and PINs", "", staffPanel);
       item(S.chatLocked ? "Unlock chat" : "Lock & purge chat", S.chatLocked ? "Restore messaging for everyone" : "Lock public chat and DMs; permanently clear history", S.chatLocked ? "gold" : "red", ownerLockAndPurge);
     }
     if (can("clearChat")) item("Clear public chat", "Deletes the saved history", "red", forceClearChat);
@@ -2332,34 +2203,6 @@
     load();
   }
 
-  /* ---------- owner-managed member badges ---------- */
-  function customRolePanel(targetDid,targetName){
-    if(!S.owner){toast("Only the OWNER can manage member roles");return}
-    if(!S.sb){toast("Chat database is not connected yet");return}
-    var card=$("div","mwc-card mwc-staffcard"),ov=overlay(card),roles=[],assignments=[];
-    function rpc(name,args){args=args||{};args.p_owner_proof=S.token;return S.sb.rpc(name,args).then(function(r){if(r&&r.error)throw r.error;return r.data})}
-    function fail(e){toast("Member roles: "+String(e&&e.message||e||"error").slice(0,120))}
-    function sync(){loadUserRoles();if(S.ch&&S.ready){try{S.ch.send({type:"broadcast",event:"rolesync",payload:{ts:Date.now()}})}catch(e){}}}
-    function load(){Promise.all([rpc("mwc_custom_roles_list"),S.sb.rpc("mwc_user_role_directory")]).then(function(v){if(v[1]&&v[1].error)throw v[1].error;roles=Array.isArray(v[0])?v[0]:[];assignments=Array.isArray(v[1]&&v[1].data)?v[1].data:[];showList()}).catch(function(e){clear(card);card.appendChild($("h3","","Member roles"));card.appendChild($("p","mwc-profile-note","Couldn't load member roles. Run supabase/migrations/20261215100000_mwc_member_roles.sql in the Supabase SQL Editor, then refresh. ("+String(e&&e.message||e).slice(0,100)+")"));var c=$("button","mwc-primary ghost","Close");c.type="button";c.addEventListener("click",function(){closeOv(ov)});card.appendChild(c)})}
-    function showList(){
-      clear(card);var ic=$("div","mwc-gicon gold");ic.appendChild(icon(P.shield,26));card.appendChild(ic);card.appendChild($("h3","","Member roles"));
-      card.appendChild($("p","mwc-profile-note","Create colored badges that appear beside a member's name. Assign or remove them whenever you need. These badges do not grant staff permissions."));
-      card.appendChild($("div","mwc-profile-label","Role badges"));var list=$("div","mwc-slist");
-      if(!roles.length)list.appendChild($("div","mwc-ssub","No member roles created yet."));
-      roles.forEach(function(r){var row=$("div","mwc-srow"),info=$("div","mwc-sinfo"),nm=$("div","mwc-sname");nm.appendChild(roleTag(r.role_label,r.role_color));info.appendChild(nm);var count=assignments.filter(function(a){return String(a.role_id)===String(r.role_id)}).length;info.appendChild($("div","mwc-ssub",count+" assigned"));row.appendChild(info);var ed=$("button","mwc-sbtn","Edit");ed.type="button";ed.addEventListener("click",function(){showForm(r)});row.appendChild(ed);var del=$("button","mwc-sbtn red","Delete");del.type="button";del.addEventListener("click",function(){if(!window.confirm("Delete "+r.role_label+" and remove it from everyone?"))return;del.disabled=true;rpc("mwc_custom_role_delete",{p_role_id:r.role_id}).then(function(){sync();toast("Deleted "+r.role_label);load()}).catch(function(e){del.disabled=false;fail(e)})});row.appendChild(del);list.appendChild(row)});
-      card.appendChild(list);var add=$("button","mwc-primary gold","+ Create role");add.type="button";add.style.marginTop="10px";add.addEventListener("click",function(){showForm(null)});card.appendChild(add);
-      card.appendChild($("div","mwc-profile-label","Give a role"));var users={};Object.keys(S.peers).forEach(function(did){users[did]={did:did,name:S.peers[did].name||"Guest"}});assignments.forEach(function(a){var did=String(a.did||"");if(did&&!users[did])users[did]={did:did,name:safeDisplayName(a.display_name,24,"Offline member")}});if(targetDid&&targetDid!==S.did&&!users[targetDid])users[targetDid]={did:targetDid,name:safeDisplayName(targetName,24,"Member")};
-      var us=$("select",""),u0=$("option","","Choose a member");u0.value="";us.appendChild(u0);Object.keys(users).sort(function(a,b){return users[a].name.localeCompare(users[b].name)}).forEach(function(did){var o=$("option","",users[did].name+" · "+did.slice(0,5));o.value=did;us.appendChild(o)});if(targetDid&&targetDid!==S.did)us.value=targetDid;
-      var rs=$("select",""),r0=$("option","","Choose a role");r0.value="";rs.appendChild(r0);roles.forEach(function(r){var o=$("option","",r.role_label);o.value=r.role_id;rs.appendChild(o)});
-      var uf=$("label","mwc-fld","Member");uf.appendChild(us);card.appendChild(uf);var rf=$("label","mwc-fld","Role");rf.appendChild(rs);card.appendChild(rf);
-      var give=$("button","mwc-primary gold","Give role");give.type="button";give.disabled=!roles.length;give.addEventListener("click",function(){var did=us.value,rid=rs.value;if(!did||!rid){toast("Choose a member and role first");return}give.disabled=true;rpc("mwc_custom_role_assign",{p_did:did,p_display_name:users[did].name,p_role_id:rid}).then(function(){sync();toast("Role assigned to "+users[did].name);load()}).catch(function(e){give.disabled=false;fail(e)})});give.style.marginTop="8px";card.appendChild(give);
-      card.appendChild($("div","mwc-profile-label","Current assignments"));var assigned=$("div","mwc-slist");if(!assignments.length)assigned.appendChild($("div","mwc-ssub","No members have a role yet."));
-      assignments.forEach(function(a){var did=String(a.did||""),online=S.peers[did],nm=online?online.name:safeDisplayName(a.display_name,24,"Offline member"),row=$("div","mwc-srow"),info=$("div","mwc-sinfo"),name=$("div","mwc-sname",nm);name.appendChild(roleTag(a.role_label,a.role_color));info.appendChild(name);info.appendChild($("div","mwc-ssub",online?"Online":"Offline"));row.appendChild(info);var remove=$("button","mwc-sbtn red","Remove");remove.type="button";remove.addEventListener("click",function(){remove.disabled=true;rpc("mwc_custom_role_unassign",{p_did:did}).then(function(){sync();toast("Removed "+a.role_label+" from "+nm);load()}).catch(function(e){remove.disabled=false;fail(e)})});row.appendChild(remove);assigned.appendChild(row)});
-      card.appendChild(assigned);var close=$("button","mwc-primary ghost","Close");close.type="button";close.style.marginTop="10px";close.addEventListener("click",function(){closeOv(ov)});card.appendChild(close)
-    }
-    function showForm(r){clear(card);card.appendChild($("h3","",r?"Edit member role":"Create member role"));var lab=$("input");lab.type="text";lab.maxLength=16;lab.placeholder="Role name (VIP, OG, BUILDER)";lab.value=r?(r.role_label||""):"";var lf=$("label","mwc-fld","Role name");lf.appendChild(lab);card.appendChild(lf);var col=$("input","mwc-swc");col.type="color";col.value=okColor(r&&r.role_color)||"#268fff";var cf=$("label","mwc-fld","Role color");cf.appendChild(col);card.appendChild(cf);var preview=$("div","mwc-tagprev");card.appendChild(preview);function paint(){clear(preview);preview.appendChild(roleTag(lab.value||"ROLE",col.value))}lab.addEventListener("input",paint);col.addEventListener("input",paint);paint();var err=$("div","mwc-err","");card.appendChild(err);var row=$("div","mwc-btnrow"),back=$("button","mwc-primary ghost","Back"),save=$("button","mwc-primary gold","Save role");back.type=save.type="button";row.appendChild(back);row.appendChild(save);card.appendChild(row);back.addEventListener("click",showList);save.addEventListener("click",function(){var label=roleLabelOK(lab.value),color=okColor(col.value);if(!label){shake(lab);err.textContent="Use 1-16 safe letters, numbers, spaces, dots, underscores or hyphens.";return}if(!color){shake(col);err.textContent="Choose a valid color.";return}save.disabled=true;rpc("mwc_custom_role_upsert",{p_role_id:r?r.role_id:null,p_role_label:label,p_role_color:color}).then(function(){sync();toast("Saved role "+label);load()}).catch(function(e){save.disabled=false;err.textContent=String(e&&e.message||e).slice(0,120)})})}
-    load()
-  }
   /* ---------- server-wide announcements ---------- */
   var ANN = { seen: {}, q: [], current: null, timer: 0, armed: false, last: 0 };
   (function () { try { JSON.parse(lsGet("mwc-ann-seen") || "[]").forEach(function (i) { ANN.seen[String(i)] = 1; }); } catch (e) {} })();
@@ -2574,7 +2417,7 @@
       if (m.inCall && !m.dm) cc++;
       var nm = safeDisplayName(m.name, 24, "Guest");
       if (did === S.did || !nm) return;
-      var _si=staffOf(m.adm),role=_si?_si.role:"user",adm=role!=="user",mr=!adm?S.userRoles[did]:null;if(!adm&&reserved(nm))nm+=" (reserved)";peers[did]={did:did,name:nm,role:role,adm:adm,label:_si?_si.label:(mr?mr.label:""),color:_si?(_si.color||""):(mr?mr.color:""),inCall:!!m.inCall};
+      var _si=staffOf(m.adm),role=_si?_si.role:"user",adm=role!=="user";if(!adm&&reserved(nm))nm+=" (reserved)";peers[did]={did:did,name:nm,role:role,adm:adm,label:_si?_si.label:"",color:_si?(_si.color||""):"",inCall:!!m.inCall};
     });
     S.peers = peers; S.tabDid = tabDid;
     S.online = Object.keys(dids).length; S.callCount = cc;
@@ -2683,9 +2526,6 @@
           .on("broadcast",{event:"clear-chat"},function(m){onForceClear(m.payload)})
           .on("broadcast",{event:"chat-control"},function(){refreshOwnerChatLock()})
           .on("broadcast",{event:"staffsync"},function(){loadStaffDir()})
-          .on("broadcast",{event:"rolesync"},function(){loadUserRoles()})
-          .on("broadcast",{event:"typing"},function(m){onTyping(m&&m.payload)})
-          .on("broadcast",{event:"scare"},function(m){onScare(m&&m.payload)})
           .on("broadcast",{event:"announce-end"},function(m){var p=m&&m.payload||{};if(p.id)annEndLocal(String(p.id))})
           .on("broadcast",{event:"announce"},function(m){var p=m&&m.payload||{},n=Date.now();if(n-ANN.last<1500)return;ANN.last=n;if(p.id&&p.body){var id=String(p.id);if(!ANN.seen[id]&&!ANN.q.some(function(x){return x.id===id})&&(!ANN.current||ANN.current.id!==id)){ANN.q.push({id:id,body:annText(p.body,500),from:clean(p.from,24).trim()||"Staff",label:clean(p.label,16).trim()||"STAFF",ts:Number(p.ts)||Date.now(),duration:Math.max(1000,Math.min(30000,Number(p.duration)||10000))});showNextAnnouncement()}}else fetchAnnouncements()})
           .on("broadcast",{event:"autoclear"},function(m){if(m.payload&&m.payload.proof==="mwc-expiry")onForceClear({proof:SYS})})
@@ -2701,7 +2541,6 @@
               if (S.reconnectTimer) { clearTimeout(S.reconnectTimer); S.reconnectTimer = 0; }
               refreshOwnerChatLock().then(function () { if (!S.chatLocked) loadPersistentHistory(); });
               loadStaffDir();
-              loadUserRoles();
               fetchAnnouncements();
               clearInterval(STAFF.timer);
               STAFF.timer = setInterval(function () { if (S.ready) { loadStaffDir(); fetchAnnouncements(); } }, 60000);
@@ -2977,8 +2816,6 @@
   /* ---------- init ---------- */
   function init() {
     if (!document.body) { setTimeout(init, 100); return; }
-    document.addEventListener("pointerdown", warmScareAudio, { passive: true });
-    document.addEventListener("keydown", warmScareAudio);
     build(); renderSiteBlock();
     ensureButton();
     setInterval(ensureButton, 1200);
@@ -2986,7 +2823,6 @@
     connect();
     window.minasonChat = {
       open: openPanel, close: closePanel, config: CONFIG, openProfile:openProfile,
-      getDisplayName: function () { return safeDisplayName(S.name || lsGet("mwc-name"), 24, "Guest"); },
       openSide: function () { S.sideOpen = true; renderSide(); },
       closeSide: function () { S.sideOpen = false; renderSide(); },
       isOpen: function () { return S.open; },
@@ -2994,7 +2830,7 @@
     };
     try {
       var base = window.__MW_ASSET_BASE__ || "./app/";
-      loadScript(base + "classic/minason-welcome.js?v=2.0", function () { return !!window.__mwWelcomeLoaded; }).catch(function () {});
+      loadScript(base + "classic/minason-welcome.js?v=2.9.0", function () { return !!window.__mwWelcomeLoaded; }).catch(function () {});
     } catch (e) {}
   }
   init();
